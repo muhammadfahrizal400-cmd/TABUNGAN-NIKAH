@@ -1,65 +1,39 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TabunganKu Realtime - Kelola Tabungan &amp; Pernikahan</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- jsPDF & jsPDF-AutoTable untuk Export PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f4f7f6;
-        }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
         @keyframes pulse-emerald {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.3); opacity: 0.6; }
         }
-        .pulse-dot {
-            animation: pulse-emerald 2s infinite ease-in-out;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        .pulse-dot { animation: pulse-emerald 2s infinite ease-in-out; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Notifikasi Toast -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- ========================================== -->
-    <!-- 1. HALAMAN LOGIN (AUTH VIEW) - Default     -->
-    <!-- ========================================== -->
+    <!-- 1. HALAMAN LOGIN -->
     <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-50 via-teal-50/40 to-slate-100">
         <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-
-            <!-- Sisi Kiri: Branding -->
             <div class="lg:col-span-5 bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
                 <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 pointer-events-none"></div>
                 <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-teal-400/20 pointer-events-none"></div>
-
                 <div class="relative">
                     <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 mb-6">
                         <i class="fa-solid fa-piggy-bank text-2xl text-emerald-100"></i>
@@ -69,147 +43,108 @@
                         Catat pemasukan, pantau pengeluaran, susun daftar seserahan, dan capai target tabungan nikah &amp; bulanan secara realtime.
                     </p>
                 </div>
-
                 <div class="relative mt-8 space-y-3 text-xs text-emerald-50/95">
                     <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-cloud"></i>
-                        </div>
-                        <span>Sinkronisasi realtime lintas perangkat (Cloud Firestore)</span>
+                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud"></i></div>
+                        <span>Sinkronisasi realtime lintas perangkat (Supabase)</span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
-                        <span>Login aman dengan Firebase Email/Password Auth</span>
+                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+                        <span>Login aman dengan Supabase Email/Password Auth</span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-gift"></i>
-                        </div>
+                        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-gift"></i></div>
                         <span>Pos khusus Nikah, Emas &amp; Daftar Seserahan</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Sisi Kanan: Form Login / Buat Akun / Demo -->
             <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
                 <div id="auth-mode-banner" class="mb-5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-start gap-2">
                     <i class="fa-solid fa-flask mt-0.5 shrink-0 text-amber-600"></i>
-                    <span>Mode <strong>Preview Lokal</strong> siap digunakan. Isi <code>firebaseConfig</code> untuk sinkronisasi cloud, atau klik <strong>Masuk Demo (Tamu)</strong>.</span>
+                    <span>Mode <strong>Preview Lokal</strong> siap digunakan. Isi <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code> untuk sinkronisasi cloud, atau klik <strong>Masuk Demo (Tamu)</strong>.</span>
                 </div>
 
-                <!-- Tab Switcher: Masuk / Buat Akun -->
                 <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5" role="tablist">
-                    <button type="button" id="tab-login" role="tab" aria-selected="true"
-                        class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm">
-                        Masuk
-                    </button>
-                    <button type="button" id="tab-register" role="tab" aria-selected="false"
-                        class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700">
-                        Buat Akun
-                    </button>
+                    <button type="button" id="tab-login" role="tab" aria-selected="true" class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm">Masuk</button>
+                    <button type="button" id="tab-register" role="tab" aria-selected="false" class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700">Buat Akun</button>
                 </div>
 
-                <!-- Form Masuk -->
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label for="login-email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email</label>
                         <div class="relative">
                             <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="email" id="login-email" required value="mfhrzl25@gmail.com" placeholder="mfhrzl25@gmail.com"
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
+                            <input type="email" id="login-email" required placeholder="nama@email.com" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
                         </div>
                     </div>
                     <div>
                         <label for="login-password" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Password</label>
                         <div class="relative">
                             <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="password" id="login-password" required placeholder="Masukkan password"
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
+                            <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
                         </div>
                     </div>
-                    <button type="submit" id="btn-login-submit"
-                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket"></i>
-                        Masuk ke Dashboard
+                    <button type="submit" id="btn-login-submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Dashboard
                     </button>
                 </form>
 
-                <!-- Form Buat Akun -->
                 <form id="register-form" class="hidden space-y-4">
                     <div>
                         <label for="register-name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Nama Lengkap</label>
                         <div class="relative">
                             <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" id="register-name" required maxlength="60" placeholder="Contoh: Rizal &amp; Pasangan"
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
+                            <input type="text" id="register-name" required maxlength="60" placeholder="Contoh: Rizal &amp; Pasangan" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
                         </div>
                     </div>
                     <div>
                         <label for="register-email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email</label>
                         <div class="relative">
                             <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="email" id="register-email" required maxlength="80" placeholder="mfhrzl25@gmail.com"
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
+                            <input type="email" id="register-email" required maxlength="80" placeholder="nama@email.com" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
                         </div>
                     </div>
                     <div>
                         <label for="register-password" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Password</label>
                         <div class="relative">
                             <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="password" id="register-password" required minlength="6" placeholder="Minimal 6 karakter"
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
+                            <input type="password" id="register-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm text-slate-800">
                         </div>
                     </div>
-                    <button type="submit" id="btn-register-submit"
-                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-user-plus"></i>
-                        Buat Akun Baru
+                    <button type="submit" id="btn-register-submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Buat Akun Baru
                     </button>
                 </form>
 
                 <div class="relative my-6">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-slate-200"></div>
-                    </div>
-                    <div class="relative flex justify-center text-xs">
-                        <span class="px-3 bg-white text-slate-400 font-medium">atau buka langsung</span>
-                    </div>
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                    <div class="relative flex justify-center text-xs"><span class="px-3 bg-white text-slate-400 font-medium">atau buka langsung</span></div>
                 </div>
 
-                <button type="button" id="btn-demo-login"
-                    class="w-full py-2.5 px-4 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-emerald-800 font-semibold text-sm transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-rocket text-emerald-600"></i>
-                    Masuk Demo (Tamu)
+                <button type="button" id="btn-demo-login" class="w-full py-2.5 px-4 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-emerald-800 font-semibold text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rocket text-emerald-600"></i> Masuk Demo (Tamu)
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 2. DASHBOARD TABUNGAN                      -->
-    <!-- ========================================== -->
+    <!-- 2. DASHBOARD TABUNGAN -->
     <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
 
-        <!-- Modal Ubah Target Tabungan -->
+        <!-- Modal Target -->
         <div id="target-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="target-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 id="target-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-bullseye text-emerald-600"></i>
-                        Ubah Target Tabungan
+                        <i class="fa-solid fa-bullseye text-emerald-600"></i> Ubah Target Tabungan
                     </h3>
-                    <button type="button" id="close-target-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal target">
-                        <i class="fa-solid fa-xmark text-xl"></i>
-                    </button>
+                    <button type="button" id="close-target-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal target"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
                 <form id="target-form" class="space-y-4">
                     <div>
                         <label for="input-target-amount" class="block text-sm font-medium text-slate-700 mb-1">Target Bulanan (Rp)</label>
-                        <input type="text" inputmode="numeric" id="input-target-amount" required
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-800 font-semibold"
-                            placeholder="Contoh: 2.000.000">
+                        <input type="text" inputmode="numeric" id="input-target-amount" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800 font-semibold" placeholder="Contoh: 2.000.000">
                     </div>
                     <div class="flex gap-3 pt-2">
                         <button type="button" id="cancel-target-modal" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition">Batal</button>
@@ -219,12 +154,10 @@
             </div>
         </div>
 
-        <!-- Modal Konfirmasi Hapus -->
+        <!-- Modal Hapus -->
         <div id="delete-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
-                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
-                    <i class="fa-solid fa-trash-can text-xl"></i>
-                </div>
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-trash-can text-xl"></i></div>
                 <h3 id="delete-modal-title" class="text-lg font-bold text-slate-800 mb-1">Hapus Transaksi?</h3>
                 <p class="text-sm text-slate-500 mb-6">Data yang dihapus tidak dapat dikembalikan.</p>
                 <div class="flex gap-3">
@@ -234,26 +167,19 @@
             </div>
         </div>
 
-        <!-- Modal Rincian Pemasukan / Pengeluaran -->
+        <!-- Modal Rincian -->
         <div id="detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
                 <div id="detail-modal-header" class="p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-teal-50/70">
                     <div class="min-w-0">
-                        <h3 id="detail-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-arrow-trend-up text-teal-600"></i>
-                            Rincian Pemasukan
-                        </h3>
-                        <p id="detail-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Rekap per kategori dan daftar transaksi</p>
+                        <h3 id="detail-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-teal-600"></i> Rincian Pemasukan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Rekap per kategori dan daftar transaksi</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" id="btn-export-detail-pdf"
-                            class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span>Unduh PDF</span>
+                        <button type="button" id="btn-export-detail-pdf" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm">
+                            <i class="fa-solid fa-file-pdf"></i> <span>Unduh PDF</span>
                         </button>
-                        <button type="button" id="close-detail-modal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-white/70 transition" aria-label="Tutup modal rincian">
-                            <i class="fa-solid fa-xmark text-xl"></i>
-                        </button>
+                        <button type="button" id="close-detail-modal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-white/70 transition" aria-label="Tutup modal rincian"><i class="fa-solid fa-xmark text-xl"></i></button>
                     </div>
                 </div>
                 <div class="p-5 overflow-y-auto space-y-5 flex-1">
@@ -273,40 +199,29 @@
             </div>
         </div>
 
-        <!-- Modal Kelola Pos Tabungan Khusus (Nikah / Emas / Seserahan) -->
+        <!-- Modal Pos Khusus -->
         <div id="special-goal-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="special-goal-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 id="special-goal-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-heart text-rose-500"></i>
-                        Update Tabungan
-                    </h3>
-                    <button type="button" id="close-special-goal-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal pos tabungan">
-                        <i class="fa-solid fa-xmark text-xl"></i>
-                    </button>
+                    <h3 id="special-goal-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-heart text-rose-500"></i> Update Tabungan</h3>
+                    <button type="button" id="close-special-goal-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal pos tabungan"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
                 <form id="special-goal-form" class="space-y-4">
                     <div id="special-goal-mode-wrap" class="grid grid-cols-2 gap-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="sg-mode" value="add" class="peer sr-only" checked>
-                            <div id="sg-mode-add-label" class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
-                                + Tambah ke Saldo
-                            </div>
+                            <div id="sg-mode-add-label" class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">+ Tambah ke Saldo</div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="sg-mode" value="set" class="peer sr-only">
-                            <div id="sg-mode-set-label" class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
-                                Ganti Total Saldo
-                            </div>
+                            <div id="sg-mode-set-label" class="text-center py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">Ganti Total Saldo</div>
                         </label>
                     </div>
                     <div>
                         <label id="special-goal-input-label" for="input-special-goal-amount" class="block text-sm font-medium text-slate-700 mb-1">Nominal (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
-                            <input type="text" inputmode="numeric" id="input-special-goal-amount" required
-                                class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-800 font-bold"
-                                placeholder="0">
+                            <input type="text" inputmode="numeric" id="input-special-goal-amount" required class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800 font-bold" placeholder="0">
                         </div>
                         <p id="special-goal-helper" class="text-xs text-slate-500 mt-1.5">Nilai saat ini: Rp 0</p>
                     </div>
@@ -318,40 +233,30 @@
             </div>
         </div>
 
-        <!-- Modal Tambah / Edit Barang Seserahan -->
+        <!-- Modal Barang Seserahan -->
         <div id="seserahan-item-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seserahan-item-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 id="seserahan-item-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-gift text-violet-600"></i>
-                        Tambah Barang Seserahan
-                    </h3>
-                    <button type="button" id="close-seserahan-item-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal barang seserahan">
-                        <i class="fa-solid fa-xmark text-xl"></i>
-                    </button>
+                    <h3 id="seserahan-item-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-gift text-violet-600"></i> Tambah Barang Seserahan</h3>
+                    <button type="button" id="close-seserahan-item-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal barang seserahan"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
                 <form id="seserahan-item-form" class="space-y-4">
                     <input type="hidden" id="seserahan-item-id" value="">
                     <div>
                         <label for="input-seserahan-name" class="block text-sm font-medium text-slate-700 mb-1">Nama Barang</label>
-                        <input type="text" id="input-seserahan-name" required maxlength="60"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none text-slate-800 text-sm font-medium"
-                            placeholder="Contoh: Seperangkat Alat Sholat">
+                        <input type="text" id="input-seserahan-name" required maxlength="60" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-slate-800 text-sm font-medium" placeholder="Contoh: Seperangkat Alat Sholat">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="input-seserahan-price" class="block text-sm font-medium text-slate-700 mb-1">Harga Satuan (Rp)</label>
                             <div class="relative">
                                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-xs">Rp</span>
-                                <input type="text" inputmode="numeric" id="input-seserahan-price" required
-                                    class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none text-slate-800 font-bold text-sm"
-                                    placeholder="0">
+                                <input type="text" inputmode="numeric" id="input-seserahan-price" required class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-slate-800 font-bold text-sm" placeholder="0">
                             </div>
                         </div>
                         <div>
                             <label for="input-seserahan-qty" class="block text-sm font-medium text-slate-700 mb-1">Jumlah (Qty)</label>
-                            <input type="number" id="input-seserahan-qty" required min="1" step="1" value="1"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none text-slate-800 font-bold text-sm">
+                            <input type="number" id="input-seserahan-qty" required min="1" step="1" value="1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-slate-800 font-bold text-sm">
                         </div>
                     </div>
                     <div class="p-3 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-between">
@@ -370,36 +275,27 @@
         <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-md sticky top-0 z-30">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
-                        <i class="fa-solid fa-piggy-bank text-xl text-emerald-100"></i>
-                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0"><i class="fa-solid fa-piggy-bank text-xl text-emerald-100"></i></div>
                     <div class="min-w-0">
                         <h1 class="text-base sm:text-xl font-bold leading-tight truncate">TabunganKu Realtime</h1>
-                        <p class="text-xs text-emerald-100/90 font-medium truncate">
-                            Halo, <span id="user-greeting-name" class="font-bold text-white">Tamu Demo</span> &bull; <span id="current-month-label">Memuat periode...</span>
-                        </p>
+                        <p class="text-xs text-emerald-100/90 font-medium truncate">Halo, <span id="user-greeting-name" class="font-bold text-white">Tamu Demo</span> &bull; <span id="current-month-label">Memuat periode...</span></p>
                     </div>
                 </div>
-
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <div id="sync-badge" class="flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/20 text-xs font-semibold">
                         <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-300 pulse-dot"></span>
                         <span id="sync-text" class="hidden md:inline">Preview Lokal Aktif</span>
                         <span id="sync-text-mobile" class="md:hidden">Live</span>
                     </div>
-                    <button id="btn-logout" type="button" title="Keluar ke halaman login"
-                        class="flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-full border border-white/20 text-xs font-semibold transition">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span class="hidden sm:inline">Keluar</span>
+                    <button id="btn-logout" type="button" title="Keluar ke halaman login" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-full border border-white/20 text-xs font-semibold transition">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Keluar</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <!-- Main Content -->
+        <!-- Main -->
         <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-
-            <!-- 1. Kartu Ringkasan -->
             <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden">
                     <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-50 pointer-events-none"></div>
@@ -411,63 +307,41 @@
                     <p class="text-xs text-slate-400 mt-1 relative">Akumulasi seluruh pemasukan - pengeluaran</p>
                 </div>
 
-                <button type="button" id="card-income"
-                    class="text-left bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-teal-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between group">
+                <button type="button" id="card-income" class="text-left bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-teal-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between group">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-sm font-medium text-slate-500 group-hover:text-teal-700 transition">Pemasukan Bulan Ini</span>
                         <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition"><i class="fa-solid fa-arrow-trend-up"></i></div>
                     </div>
                     <p id="summary-income" class="text-2xl sm:text-3xl font-bold text-teal-600">Rp 0</p>
-                    <p class="text-xs text-slate-400 mt-1 flex items-center justify-between">
-                        <span>Total dana masuk bulan ini</span>
-                        <span class="text-teal-600 font-semibold group-hover:underline">Rincian &rarr;</span>
-                    </p>
+                    <p class="text-xs text-slate-400 mt-1 flex items-center justify-between"><span>Total dana masuk bulan ini</span><span class="text-teal-600 font-semibold group-hover:underline">Rincian &rarr;</span></p>
                 </button>
 
-                <button type="button" id="card-expense"
-                    class="text-left bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-rose-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between group">
+                <button type="button" id="card-expense" class="text-left bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-rose-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between group">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-sm font-medium text-slate-500 group-hover:text-rose-700 transition">Pengeluaran Bulan Ini</span>
                         <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition"><i class="fa-solid fa-arrow-trend-down"></i></div>
                     </div>
                     <p id="summary-expense" class="text-2xl sm:text-3xl font-bold text-rose-600">Rp 0</p>
-                    <p class="text-xs text-slate-400 mt-1 flex items-center justify-between">
-                        <span>Total dana keluar bulan ini</span>
-                        <span class="text-rose-600 font-semibold group-hover:underline">Rincian &rarr;</span>
-                    </p>
+                    <p class="text-xs text-slate-400 mt-1 flex items-center justify-between"><span>Total dana keluar bulan ini</span><span class="text-rose-600 font-semibold group-hover:underline">Rincian &rarr;</span></p>
                 </button>
             </section>
 
-            <!-- 2. Target Tabungan Bulanan -->
             <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
-                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-bullseye text-emerald-600"></i>
-                            Target Tabungan Bulan Ini
-                        </h2>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-bullseye text-emerald-600"></i> Target Tabungan Bulan Ini</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Dihitung otomatis dari selisih pemasukan dan pengeluaran bulan ini.</p>
                     </div>
-                    <button type="button" id="open-target-modal"
-                        class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-xs flex items-center gap-2 transition">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        Ubah Target
-                    </button>
+                    <button type="button" id="open-target-modal" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-xs flex items-center gap-2 transition"><i class="fa-solid fa-pen-to-square"></i> Ubah Target</button>
                 </div>
                 <div class="flex flex-wrap items-end justify-between gap-2 mb-2">
-                    <div>
-                        <span class="text-xs text-slate-500">Tercapai bulan ini</span>
-                        <p id="target-saved-text" class="text-lg font-bold text-emerald-700">Rp 0 <span class="text-xs font-normal text-slate-400">/ Rp 2.000.000</span></p>
-                    </div>
+                    <div><span class="text-xs text-slate-500">Tercapai bulan ini</span><p id="target-saved-text" class="text-lg font-bold text-emerald-700">Rp 0 <span class="text-xs font-normal text-slate-400">/ Rp 2.000.000</span></p></div>
                     <span id="target-percent-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm">0%</span>
                 </div>
-                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div id="target-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
-                </div>
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden"><div id="target-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div></div>
                 <p id="target-status-msg" class="text-xs text-slate-500 mt-2">Mulai catat pemasukan dan sisihkan tabungan bulan ini.</p>
             </section>
 
-            <!-- 2b. Pos Khusus: Tabungan Nikah & Tabungan Emas -->
             <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-rose-100 relative overflow-hidden flex flex-col justify-between">
                     <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-rose-50 pointer-events-none"></div>
@@ -516,15 +390,12 @@
                 </div>
             </section>
 
-            <!-- 2c. Pos Khusus: Tabungan Seserahan -->
             <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-violet-100 relative overflow-hidden">
                 <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-violet-50 pointer-events-none"></div>
                 <div class="relative">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                         <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-500 text-white flex items-center justify-center shadow-sm shrink-0">
-                                <i class="fa-solid fa-gift text-lg"></i>
-                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-500 text-white flex items-center justify-center shadow-sm shrink-0"><i class="fa-solid fa-gift text-lg"></i></div>
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h2 class="text-base sm:text-lg font-bold text-slate-800">Tabungan Seserahan</h2>
@@ -534,43 +405,20 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-seserahan-item"
-                                class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition border border-violet-200">
-                                <i class="fa-solid fa-plus"></i> Tambah Barang
-                            </button>
-                            <button type="button" data-goal-key="seserahan" data-goal-action="balance"
-                                class="special-goal-btn px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
-                                <i class="fa-solid fa-pen-to-square"></i> Edit Total Dikeluarkan
-                            </button>
+                            <button type="button" id="btn-add-seserahan-item" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition border border-violet-200"><i class="fa-solid fa-plus"></i> Tambah Barang</button>
+                            <button type="button" data-goal-key="seserahan" data-goal-action="balance" class="special-goal-btn px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-sm"><i class="fa-solid fa-pen-to-square"></i> Edit Total Dikeluarkan</button>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                         <div class="p-3.5 rounded-xl bg-violet-50/70 border border-violet-100 flex items-center justify-between gap-2">
-                            <div>
-                                <span class="text-[11px] font-semibold text-violet-600 uppercase tracking-wide">Total Sudah Dikeluarkan</span>
-                                <p id="seserahan-balance-text" class="text-xl font-bold text-slate-800 mt-0.5">Rp 0</p>
-                            </div>
-                            <button type="button" data-goal-key="seserahan" data-goal-action="balance" title="Edit total yang sudah dikeluarkan"
-                                class="special-goal-btn w-8 h-8 rounded-lg bg-white text-violet-600 hover:bg-violet-100 border border-violet-200 flex items-center justify-center transition shrink-0">
-                                <i class="fa-solid fa-pen text-xs"></i>
-                            </button>
+                            <div><span class="text-[11px] font-semibold text-violet-600 uppercase tracking-wide">Total Sudah Dikeluarkan</span><p id="seserahan-balance-text" class="text-xl font-bold text-slate-800 mt-0.5">Rp 0</p></div>
+                            <button type="button" data-goal-key="seserahan" data-goal-action="balance" title="Edit total yang sudah dikeluarkan" class="special-goal-btn w-8 h-8 rounded-lg bg-white text-violet-600 hover:bg-violet-100 border border-violet-200 flex items-center justify-center transition shrink-0"><i class="fa-solid fa-pen text-xs"></i></button>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Target Jumlah (Otomatis)</span>
-                            <p id="seserahan-target-text" class="text-xl font-bold text-violet-700 mt-0.5">Rp 0</p>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Jumlah Item</span>
-                            <p id="seserahan-item-count" class="text-xl font-bold text-slate-800 mt-0.5">0 barang</p>
-                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100"><span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Target Jumlah (Otomatis)</span><p id="seserahan-target-text" class="text-xl font-bold text-violet-700 mt-0.5">Rp 0</p></div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100"><span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Jumlah Item</span><p id="seserahan-item-count" class="text-xl font-bold text-slate-800 mt-0.5">0 barang</p></div>
                     </div>
-
-                    <div class="w-full h-3.5 bg-violet-50 rounded-full overflow-hidden mb-2">
-                        <div id="seserahan-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-indigo-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
-                    </div>
+                    <div class="w-full h-3.5 bg-violet-50 rounded-full overflow-hidden mb-2"><div id="seserahan-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-indigo-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div></div>
                     <p id="seserahan-status-msg" class="text-xs text-slate-500 mb-5">Tambahkan daftar barang seserahan untuk mulai menghitung target jumlah otomatis.</p>
-
                     <div class="border border-slate-200/80 rounded-2xl overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse min-w-[540px]">
@@ -597,33 +445,17 @@
                 </div>
             </section>
 
-            <!-- 3. Grid Form & Riwayat -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <section class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 lg:sticky lg:top-24">
-                    <h2 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-plus text-emerald-600"></i>
-                        Tambah Transaksi Baru
-                    </h2>
-
+                    <h2 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-emerald-600"></i> Tambah Transaksi Baru</h2>
                     <form id="transaction-form" class="space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Tipe Transaksi</label>
                             <div class="grid grid-cols-2 gap-2">
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="tx-type" value="pemasukan" class="peer sr-only" checked>
-                                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-sm text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 transition flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-arrow-down-left"></i> Pemasukan
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="tx-type" value="pengeluaran" class="peer sr-only">
-                                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-sm text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-arrow-up-right"></i> Pengeluaran
-                                    </div>
-                                </label>
+                                <label class="cursor-pointer"><input type="radio" name="tx-type" value="pemasukan" class="peer sr-only" checked><div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-sm text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-down-left"></i> Pemasukan</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="tx-type" value="pengeluaran" class="peer sr-only"><div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-sm text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-up-right"></i> Pengeluaran</div></label>
                             </div>
                         </div>
-
                         <div>
                             <label for="tx-category" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Kategori</label>
                             <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-700">
@@ -635,57 +467,31 @@
                                 <option value="Lainnya">📌 Lainnya</option>
                             </select>
                         </div>
-
                         <div id="tx-custom-category-wrap" class="hidden">
                             <label for="tx-custom-category" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Keterangan Rinci Kategori Lainnya <span class="text-rose-500">*</span></label>
-                            <input type="text" id="tx-custom-category" maxlength="40" placeholder="Misal: Hadiah nikah, Pajak, Freelance..."
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-800">
+                            <input type="text" id="tx-custom-category" maxlength="40" placeholder="Misal: Hadiah nikah, Pajak, Freelance..." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-800">
                         </div>
-
                         <div>
                             <label for="tx-amount" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Nominal (Rp)</label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
-                                <input type="text" inputmode="numeric" id="tx-amount" required placeholder="0"
-                                    class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-slate-800">
-                            </div>
+                            <div class="relative"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span><input type="text" inputmode="numeric" id="tx-amount" required placeholder="0" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-slate-800"></div>
                         </div>
-
                         <div>
                             <label for="tx-date" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tanggal</label>
                             <input type="date" id="tx-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-700">
                         </div>
-
                         <div>
                             <label for="tx-note" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Catatan <span class="text-slate-400 font-normal normal-case">(Opsional)</span></label>
-                            <input type="text" id="tx-note" maxlength="80" placeholder="Misal: Gaji bulanan, servis motor..."
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm text-slate-700">
+                            <input type="text" id="tx-note" maxlength="80" placeholder="Misal: Gaji bulanan, servis motor..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm text-slate-700">
                         </div>
-
-                        <button type="submit"
-                            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi
-                        </button>
+                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi</button>
                     </form>
                 </section>
 
                 <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
-                                Riwayat Transaksi
-                            </h2>
-                            <p id="tx-count-label" class="text-xs text-slate-400 mt-0.5">0 transaksi tercatat</p>
-                        </div>
-
+                        <div><h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Riwayat Transaksi</h2><p id="tx-count-label" class="text-xs text-slate-400 mt-0.5">0 transaksi tercatat</p></div>
                         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                            <button type="button" id="btn-export-pdf"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95">
-                                <i class="fa-solid fa-file-pdf"></i>
-                                <span>Unduh PDF</span>
-                            </button>
-
+                            <button type="button" id="btn-export-pdf" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95"><i class="fa-solid fa-file-pdf"></i> <span>Unduh PDF</span></button>
                             <div class="flex bg-slate-100 p-1 rounded-xl" role="tablist">
                                 <button type="button" data-filter="semua" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm">Semua</button>
                                 <button type="button" data-filter="pemasukan" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Pemasukan</button>
@@ -693,7 +499,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div id="transaction-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
                 </section>
             </div>
@@ -705,288 +510,193 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            updateProfile,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            collection,
-            onSnapshot,
-            setDoc,
-            addDoc,
-            deleteDoc,
-            query,
-            orderBy
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
         // ============================================================
-        // KONFIGURASI FIREBASE (Ganti dengan konfigurasi proyek Anda)
-        // Jika belum diisi, aplikasi otomatis berjalan di Mode Lokal
+        // KONFIGURASI SUPABASE
+        // Ganti ISI_ANON_KEY_ANDA dengan Publishable / anon key Anda
         // ============================================================
-        const envConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        const firebaseConfig = envConfig || {
-            apiKey: "ISI_API_KEY_ANDA",
-            authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-            projectId: "ISI_PROJECT_ID",
-            appId: "ISI_APP_ID"
-        };
+        const SUPABASE_URL = "https://yeeskgpimzflhvaetebo.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_bA2IpW0NiXUWYVUl97V7MA_M8gLuihB";
 
-        const isFirebaseConfigured = Boolean(
-            firebaseConfig &&
-            firebaseConfig.apiKey &&
-            !firebaseConfig.apiKey.startsWith('ISI_') &&
-            firebaseConfig.projectId &&
-            !firebaseConfig.projectId.startsWith('ISI_')
-        );
+        const isSupabaseConfigured =
+            !SUPABASE_URL.includes("ISI_") &&
+            !SUPABASE_ANON_KEY.includes("ISI_");
 
-        let firebaseApp = null;
-        let auth = null;
-        let db = null;
-        if (isFirebaseConfigured) {
-            try {
-                firebaseApp = initializeApp(firebaseConfig);
-                auth = getAuth(firebaseApp);
-                db = getFirestore(firebaseApp);
-            } catch (err) {
-                console.error('Gagal menginisialisasi Firebase:', err);
-            }
-        }
+        const supabase = isSupabaseConfigured
+            ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
-        const STORAGE_KEY = 'tabunganku_realtime_local_v1';
-        const USERS_STORAGE_KEY = 'tabunganku_realtime_users_v1';
+        const STORAGE_KEY = "tabunganku_realtime_local_v1";
+        const USERS_STORAGE_KEY = "tabunganku_realtime_users_v1";
 
-        // State Aplikasi
-        let mode = 'demo'; // 'cloud' | 'demo'
-        let cloudUser = null;
-        let unsubProfile = null;
-        let unsubTx = null;
-
-        let currentUser = { displayName: 'Tamu Demo' };
-        let transactions = [];
-        let monthlyTarget = 2000000;
-        let currentFilter = 'semua';
-        let activeDetailType = 'pemasukan';
-        let pendingDeleteId = null;
-        let activeSpecialGoal = { key: 'nikah', action: 'balance' };
-        let specialGoals = {
+        const DEFAULT_SPECIAL_GOALS = () => ({
             nikah: { balance: 0, target: 50000000 },
             emas: { balance: 0, target: 15000000 },
             seserahan: { balance: 0, items: [] }
-        };
-
-        // Periode Bulan Ini
-        const today = new Date();
-        const currentYearMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-        document.getElementById('tx-date').value = `${currentYearMonth}-${String(today.getDate()).padStart(2, '0')}`;
-        document.getElementById('current-month-label').textContent = today.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-
-        // DOM Elements
-        const authView = document.getElementById('auth-view');
-        const dashboardView = document.getElementById('dashboard-view');
-        const authModeBanner = document.getElementById('auth-mode-banner');
-        const userGreetingName = document.getElementById('user-greeting-name');
-        const syncText = document.getElementById('sync-text');
-        const syncTextMobile = document.getElementById('sync-text-mobile');
-        const footerModeText = document.getElementById('footer-mode-text');
-
-        const tabLogin = document.getElementById('tab-login');
-        const tabRegister = document.getElementById('tab-register');
-        const loginForm = document.getElementById('login-form');
-        const registerForm = document.getElementById('register-form');
-
-        const summaryBalance = document.getElementById('summary-balance');
-        const summaryIncome = document.getElementById('summary-income');
-        const summaryExpense = document.getElementById('summary-expense');
-        const targetSavedText = document.getElementById('target-saved-text');
-        const targetPercentBadge = document.getElementById('target-percent-badge');
-        const targetProgressBar = document.getElementById('target-progress-bar');
-        const targetStatusMsg = document.getElementById('target-status-msg');
-        const txListEl = document.getElementById('transaction-list');
-        const txCountLabel = document.getElementById('tx-count-label');
-
-        const txForm = document.getElementById('transaction-form');
-        const txCategorySelect = document.getElementById('tx-category');
-        const txCustomCategoryWrap = document.getElementById('tx-custom-category-wrap');
-        const txCustomCategoryInput = document.getElementById('tx-custom-category');
-        const txAmountInput = document.getElementById('tx-amount');
-        const txDateInput = document.getElementById('tx-date');
-        const txNoteInput = document.getElementById('tx-note');
-
-        const targetModal = document.getElementById('target-modal');
-        const inputTargetAmount = document.getElementById('input-target-amount');
-        const deleteModal = document.getElementById('delete-modal');
-        const detailModal = document.getElementById('detail-modal');
-        const specialGoalModal = document.getElementById('special-goal-modal');
-        const specialGoalForm = document.getElementById('special-goal-form');
-        const inputSpecialGoalAmount = document.getElementById('input-special-goal-amount');
-        const specialGoalModeWrap = document.getElementById('special-goal-mode-wrap');
-        const sgModeAddLabel = document.getElementById('sg-mode-add-label');
-        const sgModeSetLabel = document.getElementById('sg-mode-set-label');
-
-        const seserahanItemModal = document.getElementById('seserahan-item-modal');
-        const seserahanItemForm = document.getElementById('seserahan-item-form');
-        const seserahanItemIdInput = document.getElementById('seserahan-item-id');
-        const inputSeserahanName = document.getElementById('input-seserahan-name');
-        const inputSeserahanPrice = document.getElementById('input-seserahan-price');
-        const inputSeserahanQty = document.getElementById('input-seserahan-qty');
-        const seserahanItemSubtotalPreview = document.getElementById('seserahan-item-subtotal-preview');
-
-        // Banner Auth Info
-        if (isFirebaseConfigured && auth && db) {
-            authModeBanner.className = 'mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-start gap-2';
-            authModeBanner.innerHTML = '<i class="fa-solid fa-cloud-check mt-0.5 shrink-0 text-emerald-600"></i><span>Terhubung ke <strong>Firebase Cloud</strong>. Data tabungan tersinkronisasi realtime antar perangkat.</span>';
-        }
-
-        // Utilities
-        const formatRupiah = (n) => new Intl.NumberFormat('id-ID', {
-            style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
-        }).format(Number(n) || 0);
-
-        const formatInputRupiah = (v) => {
-            const digits = String(v || '').replace(/\D/g, '');
-            return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
-        };
-
-        const parseRupiah = (s) => {
-            const digits = String(s || '').replace(/\D/g, '');
-            const n = digits ? parseInt(digits, 10) : 0;
-            return Number.isFinite(n) && n > 0 ? n : 0;
-        };
-
-        const escapeHtml = (str) => String(str || '')
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-        const formatTanggal = (dateStr) => {
-            if (!dateStr || typeof dateStr !== 'string') return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            return Number.isNaN(d.getTime()) ? dateStr : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-        };
-
-        const showModal = (el) => { el?.classList.remove('hidden'); el?.classList.add('flex'); };
-        const hideModal = (el) => { el?.classList.add('hidden'); el?.classList.remove('flex'); };
-
-        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-            backdrop.addEventListener('click', (e) => {
-                if (e.target === backdrop) hideModal(backdrop);
-            });
         });
 
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const color = type === 'success' ? 'bg-emerald-700 text-white' : 'bg-rose-600 text-white';
-            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+        let mode = "demo"; // "cloud" | "demo"
+        let cloudUser = null;
+        let realtimeChannel = null;
+        let authSub = null;
+
+        let currentUser = { displayName: "Tamu Demo" };
+        let transactions = [];
+        let monthlyTarget = 2000000;
+        let currentFilter = "semua";
+        let activeDetailType = "pemasukan";
+        let pendingDeleteId = null;
+        let activeSpecialGoal = { key: "nikah", action: "balance" };
+        let specialGoals = DEFAULT_SPECIAL_GOALS();
+
+        const today = new Date();
+        const currentYearMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+        document.getElementById("tx-date").value = `${currentYearMonth}-${String(today.getDate()).padStart(2, "0")}`;
+        document.getElementById("current-month-label").textContent = today.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+
+        const authView = document.getElementById("auth-view");
+        const dashboardView = document.getElementById("dashboard-view");
+        const authModeBanner = document.getElementById("auth-mode-banner");
+        const userGreetingName = document.getElementById("user-greeting-name");
+        const syncText = document.getElementById("sync-text");
+        const syncTextMobile = document.getElementById("sync-text-mobile");
+        const footerModeText = document.getElementById("footer-mode-text");
+
+        const tabLogin = document.getElementById("tab-login");
+        const tabRegister = document.getElementById("tab-register");
+        const loginForm = document.getElementById("login-form");
+        const registerForm = document.getElementById("register-form");
+
+        const summaryBalance = document.getElementById("summary-balance");
+        const summaryIncome = document.getElementById("summary-income");
+        const summaryExpense = document.getElementById("summary-expense");
+        const targetSavedText = document.getElementById("target-saved-text");
+        const targetPercentBadge = document.getElementById("target-percent-badge");
+        const targetProgressBar = document.getElementById("target-progress-bar");
+        const targetStatusMsg = document.getElementById("target-status-msg");
+        const txListEl = document.getElementById("transaction-list");
+        const txCountLabel = document.getElementById("tx-count-label");
+
+        const txForm = document.getElementById("transaction-form");
+        const txCategorySelect = document.getElementById("tx-category");
+        const txCustomCategoryWrap = document.getElementById("tx-custom-category-wrap");
+        const txCustomCategoryInput = document.getElementById("tx-custom-category");
+        const txAmountInput = document.getElementById("tx-amount");
+        const txDateInput = document.getElementById("tx-date");
+        const txNoteInput = document.getElementById("tx-note");
+
+        const targetModal = document.getElementById("target-modal");
+        const inputTargetAmount = document.getElementById("input-target-amount");
+        const deleteModal = document.getElementById("delete-modal");
+        const detailModal = document.getElementById("detail-modal");
+        const specialGoalModal = document.getElementById("special-goal-modal");
+        const specialGoalForm = document.getElementById("special-goal-form");
+        const inputSpecialGoalAmount = document.getElementById("input-special-goal-amount");
+        const specialGoalModeWrap = document.getElementById("special-goal-mode-wrap");
+        const sgModeAddLabel = document.getElementById("sg-mode-add-label");
+        const sgModeSetLabel = document.getElementById("sg-mode-set-label");
+
+        const seserahanItemModal = document.getElementById("seserahan-item-modal");
+        const seserahanItemForm = document.getElementById("seserahan-item-form");
+        const seserahanItemIdInput = document.getElementById("seserahan-item-id");
+        const inputSeserahanName = document.getElementById("input-seserahan-name");
+        const inputSeserahanPrice = document.getElementById("input-seserahan-price");
+        const inputSeserahanQty = document.getElementById("input-seserahan-qty");
+        const seserahanItemSubtotalPreview = document.getElementById("seserahan-item-subtotal-preview");
+
+        if (isSupabaseConfigured) {
+            authModeBanner.className = "mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-start gap-2";
+            authModeBanner.innerHTML = '<i class="fa-solid fa-cloud-check mt-0.5 shrink-0 text-emerald-600"></i><span>Terhubung ke <strong>Supabase Cloud</strong>. Data tabungan tersinkronisasi realtime antar perangkat.</span>';
+        }
+
+        const formatRupiah = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(n) || 0);
+        const formatInputRupiah = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : ""; };
+        const parseRupiah = (s) => { const d = String(s || "").replace(/\D/g, ""); const n = d ? parseInt(d, 10) : 0; return Number.isFinite(n) && n > 0 ? n : 0; };
+        const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        const formatTanggal = (dateStr) => {
+            if (!dateStr || typeof dateStr !== "string") return "-";
+            const p = dateStr.split("-");
+            if (p.length !== 3) return dateStr;
+            const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+            return Number.isNaN(d.getTime()) ? dateStr : d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+        };
+
+        const showModal = (el) => { el?.classList.remove("hidden"); el?.classList.add("flex"); };
+        const hideModal = (el) => { el?.classList.add("hidden"); el?.classList.remove("flex"); };
+        document.querySelectorAll(".modal-backdrop").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) hideModal(b); }));
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const color = type === "success" ? "bg-emerald-700 text-white" : "bg-rose-600 text-white";
+            const icon = type === "success" ? "fa-circle-check" : "fa-circle-exclamation";
             toast.className = `${color} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-x-4 opacity-0 pointer-events-auto`;
             toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-x-4', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            requestAnimationFrame(() => toast.classList.remove("translate-x-4", "opacity-0"));
+            setTimeout(() => { toast.classList.add("translate-x-4", "opacity-0"); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
         function updateSyncStatusUI() {
-            if (mode === 'cloud' && cloudUser) {
-                syncText.textContent = 'Cloud Realtime Aktif';
-                syncTextMobile.textContent = 'Cloud';
-                footerModeText.textContent = 'Tersinkronisasi realtime dengan Cloud Firestore';
+            if (mode === "cloud" && cloudUser) {
+                syncText.textContent = "Supabase Realtime Aktif";
+                syncTextMobile.textContent = "Cloud";
+                footerModeText.textContent = "Tersinkronisasi realtime dengan Supabase";
             } else {
-                syncText.textContent = 'Preview Lokal Aktif';
-                syncTextMobile.textContent = 'Lokal';
-                footerModeText.textContent = 'Mode Preview Lokal (tersimpan otomatis di browser Anda)';
+                syncText.textContent = "Preview Lokal Aktif";
+                syncTextMobile.textContent = "Lokal";
+                footerModeText.textContent = "Mode Preview Lokal (tersimpan otomatis di browser Anda)";
             }
         }
 
         function setAuthTab(modeName) {
-            const isLogin = modeName === 'login';
-            loginForm.classList.toggle('hidden', !isLogin);
-            registerForm.classList.toggle('hidden', isLogin);
-            tabLogin.setAttribute('aria-selected', String(isLogin));
-            tabRegister.setAttribute('aria-selected', String(!isLogin));
-            tabLogin.className = isLogin
-                ? 'py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm'
-                : 'py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700';
-            tabRegister.className = !isLogin
-                ? 'py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm'
-                : 'py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700';
+            const isLogin = modeName === "login";
+            loginForm.classList.toggle("hidden", !isLogin);
+            registerForm.classList.toggle("hidden", isLogin);
+            tabLogin.setAttribute("aria-selected", String(isLogin));
+            tabRegister.setAttribute("aria-selected", String(!isLogin));
+            tabLogin.className = isLogin ? "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm" : "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700";
+            tabRegister.className = !isLogin ? "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-emerald-700 shadow-sm" : "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-500 hover:text-slate-700";
         }
-        tabLogin.addEventListener('click', () => setAuthTab('login'));
-        tabRegister.addEventListener('click', () => setAuthTab('register'));
+        tabLogin.addEventListener("click", () => setAuthTab("login"));
+        tabRegister.addEventListener("click", () => setAuthTab("register"));
 
-        // LocalStorage Helpers (Demo / Fallback)
+        function normalizeGoals(raw) {
+            return {
+                nikah: { balance: Math.max(0, Number(raw?.nikah?.balance) || 0), target: Math.max(1, Number(raw?.nikah?.target) || 50000000) },
+                emas: { balance: Math.max(0, Number(raw?.emas?.balance) || 0), target: Math.max(1, Number(raw?.emas?.target) || 15000000) },
+                seserahan: { balance: Math.max(0, Number(raw?.seserahan?.balance) || 0), items: Array.isArray(raw?.seserahan?.items) ? raw.seserahan.items : [] }
+            };
+        }
+
         function loadUsersLocal() {
-            try {
-                const raw = localStorage.getItem(USERS_STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
-            }
+            try { const r = localStorage.getItem(USERS_STORAGE_KEY); const p = r ? JSON.parse(r) : []; return Array.isArray(p) ? p : []; } catch { return []; }
         }
-
         function saveUsersLocal(users) {
-            try {
-                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-            } catch (e) {
-                console.error('Gagal menyimpan user lokal:', e);
-            }
+            try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) { console.error(e); }
         }
-
         function saveLocalState() {
-            if (mode === 'cloud') return;
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    currentUser,
-                    transactions,
-                    monthlyTarget,
-                    specialGoals
-                }));
-            } catch (e) {
-                console.error('Gagal menyimpan data lokal:', e);
-            }
+            if (mode === "cloud") return;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ currentUser, transactions, monthlyTarget, specialGoals })); } catch (e) { console.error(e); }
         }
 
         function loadDemoState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
-                    transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-                    monthlyTarget = Number(parsed.monthlyTarget) > 0 ? Number(parsed.monthlyTarget) : 2000000;
-                    specialGoals = {
-                        nikah: {
-                            balance: Math.max(0, Number(parsed.specialGoals?.nikah?.balance) || 0),
-                            target: Math.max(1, Number(parsed.specialGoals?.nikah?.target) || 50000000)
-                        },
-                        emas: {
-                            balance: Math.max(0, Number(parsed.specialGoals?.emas?.balance) || 0),
-                            target: Math.max(1, Number(parsed.specialGoals?.emas?.target) || 15000000)
-                        },
-                        seserahan: {
-                            balance: Math.max(0, Number(parsed.specialGoals?.seserahan?.balance) || 0),
-                            items: Array.isArray(parsed.specialGoals?.seserahan?.items) ? parsed.specialGoals.seserahan.items : []
-                        }
-                    };
+                    const p = JSON.parse(raw);
+                    transactions = Array.isArray(p.transactions) ? p.transactions : [];
+                    monthlyTarget = Number(p.monthlyTarget) > 0 ? Number(p.monthlyTarget) : 2000000;
+                    specialGoals = normalizeGoals(p.specialGoals);
                     return;
                 }
-            } catch (e) {
-                console.error('Gagal membaca data lokal:', e);
-            }
+            } catch (e) { console.error(e); }
 
             transactions = [
-                { id: 'demo-1', type: 'pemasukan', category: 'Gaji', categoryDetail: '', amount: 5500000, date: `${currentYearMonth}-01`, note: 'Gaji bulanan', createdAt: Date.now() - 200000 },
-                { id: 'demo-2', type: 'pengeluaran', category: 'Kebutuhan Rumah', categoryDetail: '', amount: 1200000, date: `${currentYearMonth}-05`, note: 'Belanja bulanan', createdAt: Date.now() - 100000 },
-                { id: 'demo-3', type: 'pemasukan', category: 'Lainnya', categoryDetail: 'Freelance Desain', amount: 750000, date: `${currentYearMonth}-10`, note: 'Proyek landing page', createdAt: Date.now() - 50000 }
+                { id: "demo-1", type: "pemasukan", category: "Gaji", categoryDetail: "", amount: 5500000, date: `${currentYearMonth}-01`, note: "Gaji bulanan", createdAt: Date.now() - 200000 },
+                { id: "demo-2", type: "pengeluaran", category: "Kebutuhan Rumah", categoryDetail: "", amount: 1200000, date: `${currentYearMonth}-05`, note: "Belanja bulanan", createdAt: Date.now() - 100000 },
+                { id: "demo-3", type: "pemasukan", category: "Lainnya", categoryDetail: "Freelance Desain", amount: 750000, date: `${currentYearMonth}-10`, note: "Proyek landing page", createdAt: Date.now() - 50000 }
             ];
             monthlyTarget = 2000000;
             specialGoals = {
@@ -995,91 +705,126 @@
                 seserahan: {
                     balance: 1500000,
                     items: [
-                        { id: 'ses-1', name: 'Seperangkat Alat Sholat', price: 450000, qty: 1 },
-                        { id: 'ses-2', name: 'Parfum & Skincare', price: 350000, qty: 3 },
-                        { id: 'ses-3', name: 'Sepatu & Tas', price: 1200000, qty: 1 }
+                        { id: "ses-1", name: "Seperangkat Alat Sholat", price: 450000, qty: 1 },
+                        { id: "ses-2", name: "Parfum & Skincare", price: 350000, qty: 3 },
+                        { id: "ses-3", name: "Sepatu & Tas", price: 1200000, qty: 1 }
                     ]
                 }
             };
             saveLocalState();
         }
 
-        // Firestore Sync Helpers
         function stopCloudListeners() {
-            if (unsubProfile) { unsubProfile(); unsubProfile = null; }
-            if (unsubTx) { unsubTx(); unsubTx = null; }
-        }
-
-        function startCloudListeners(user) {
-            stopCloudListeners();
-            const userDocRef = doc(db, 'users', user.uid);
-            const txColRef = collection(db, 'users', user.uid, 'transactions');
-
-            unsubProfile = onSnapshot(userDocRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    monthlyTarget = Number(data.monthlyTarget) > 0 ? Number(data.monthlyTarget) : 2000000;
-                    if (data.specialGoals) {
-                        specialGoals = {
-                            nikah: {
-                                balance: Math.max(0, Number(data.specialGoals.nikah?.balance) || 0),
-                                target: Math.max(1, Number(data.specialGoals.nikah?.target) || 50000000)
-                            },
-                            emas: {
-                                balance: Math.max(0, Number(data.specialGoals.emas?.balance) || 0),
-                                target: Math.max(1, Number(data.specialGoals.emas?.target) || 15000000)
-                            },
-                            seserahan: {
-                                balance: Math.max(0, Number(data.specialGoals.seserahan?.balance) || 0),
-                                items: Array.isArray(data.specialGoals.seserahan?.items) ? data.specialGoals.seserahan.items : []
-                            }
-                        };
-                    }
-                    renderUI();
-                } else {
-                    setDoc(userDocRef, {
-                        monthlyTarget: 2000000,
-                        specialGoals: {
-                            nikah: { balance: 0, target: 50000000 },
-                            emas: { balance: 0, target: 15000000 },
-                            seserahan: { balance: 0, items: [] }
-                        }
-                    }, { merge: true }).catch((err) => console.error('Init profile error:', err));
-                }
-            }, (err) => {
-                console.error('Firestore profile snapshot error:', err);
-                showToast('Gagal memuat profil cloud.', 'error');
-            });
-
-            const q = query(txColRef, orderBy('date', 'desc'));
-            unsubTx = onSnapshot(q, (snapshot) => {
-                transactions = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-                renderUI();
-            }, (err) => {
-                console.error('Firestore transactions snapshot error:', err);
-                showToast('Gagal memuat transaksi cloud.', 'error');
-            });
-        }
-
-        async function persistMonthlyTarget(val) {
-            if (mode === 'cloud' && cloudUser && db) {
-                await setDoc(doc(db, 'users', cloudUser.uid), { monthlyTarget: val }, { merge: true });
-            } else {
-                saveLocalState();
+            if (realtimeChannel && supabase) {
+                supabase.removeChannel(realtimeChannel);
+                realtimeChannel = null;
             }
+        }
+
+        async function ensureProfileRow(user) {
+            const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || "Pengguna";
+            const { data: existing } = await supabase
+                .from("user_profiles")
+                .select("user_id")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+            if (!existing) {
+                await supabase.from("user_profiles").upsert({
+                    user_id: user.id,
+                    display_name: displayName,
+                    monthly_target: 2000000,
+                    special_goals: DEFAULT_SPECIAL_GOALS()
+                });
+            }
+        }
+
+        async function fetchCloudState(userId) {
+            const [{ data: profile, error: pErr }, { data: txRows, error: tErr }] = await Promise.all([
+                supabase.from("user_profiles").select("*").eq("user_id", userId).maybeSingle(),
+                supabase.from("transactions").select("*").eq("user_id", userId).order("date", { ascending: false })
+            ]);
+
+            if (pErr || tErr) {
+                console.error("Supabase fetch error:", pErr || tErr);
+                showToast("Gagal memuat data dari Supabase.", "error");
+                return;
+            }
+
+            if (profile) {
+                currentUser = { displayName: profile.display_name || currentUser.displayName };
+                monthlyTarget = Number(profile.monthly_target) > 0 ? Number(profile.monthly_target) : 2000000;
+                specialGoals = normalizeGoals(profile.special_goals);
+            }
+
+            transactions = (txRows || []).map((r) => ({
+                id: r.id,
+                type: r.type,
+                category: r.category,
+                categoryDetail: r.category_detail || "",
+                amount: Number(r.amount) || 0,
+                date: r.date,
+                note: r.note || "",
+                createdAt: Number(r.created_at) || 0
+            }));
+
+            renderUI();
+        }
+
+        async function startCloudSession(user) {
+            cloudUser = user;
+            mode = "cloud";
+            currentUser = { displayName: user.user_metadata?.display_name || user.email?.split("@")[0] || "Pengguna" };
+            authView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
+
+            await ensureProfileRow(user);
+            await fetchCloudState(user.id);
+
+            stopCloudListeners();
+            realtimeChannel = supabase
+                .channel(`tabunganku-${user.id}`)
+                .on("postgres_changes", { event: "*", schema: "public", table: "user_profiles", filter: `user_id=eq.${user.id}` }, () => fetchCloudState(user.id))
+                .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: `user_id=eq.${user.id}` }, () => fetchCloudState(user.id))
+                .subscribe();
+        }
+
+        async function persistProfileCloud() {
+            if (!(mode === "cloud" && cloudUser && supabase)) return;
+            const { error } = await supabase.from("user_profiles").upsert({
+                user_id: cloudUser.id,
+                display_name: currentUser.displayName,
+                monthly_target: monthlyTarget,
+                special_goals: specialGoals,
+                updated_at: new Date().toISOString()
+            });
+            if (error) showToast(`Gagal menyimpan profil: ${error.message}`, "error");
+        }
+
+        async function persistMonthlyTarget() {
+            if (mode === "cloud") await persistProfileCloud();
+            else saveLocalState();
         }
 
         async function persistSpecialGoals() {
-            if (mode === 'cloud' && cloudUser && db) {
-                await setDoc(doc(db, 'users', cloudUser.uid), { specialGoals }, { merge: true });
-            } else {
-                saveLocalState();
-            }
+            if (mode === "cloud") await persistProfileCloud();
+            else saveLocalState();
         }
 
         async function persistNewTransaction(tx) {
-            if (mode === 'cloud' && cloudUser && db) {
-                await addDoc(collection(db, 'users', cloudUser.uid, 'transactions'), tx);
+            if (mode === "cloud" && cloudUser && supabase) {
+                const { error } = await supabase.from("transactions").insert({
+                    user_id: cloudUser.id,
+                    type: tx.type,
+                    category: tx.category,
+                    category_detail: tx.categoryDetail,
+                    amount: tx.amount,
+                    date: tx.date,
+                    note: tx.note,
+                    created_at: tx.createdAt
+                });
+                if (error) { showToast(`Gagal menyimpan transaksi: ${error.message}`, "error"); return; }
+                await fetchCloudState(cloudUser.id);
             } else {
                 transactions.push({ id: `tx-${Date.now()}`, ...tx });
                 saveLocalState();
@@ -1088,8 +833,10 @@
         }
 
         async function persistDeleteTransaction(id) {
-            if (mode === 'cloud' && cloudUser && db) {
-                await deleteDoc(doc(db, 'users', cloudUser.uid, 'transactions', id));
+            if (mode === "cloud" && cloudUser && supabase) {
+                const { error } = await supabase.from("transactions").delete().eq("id", id);
+                if (error) { showToast(`Gagal menghapus transaksi: ${error.message}`, "error"); return; }
+                await fetchCloudState(cloudUser.id);
             } else {
                 transactions = transactions.filter((tx) => tx.id !== id);
                 saveLocalState();
@@ -1097,27 +844,25 @@
             }
         }
 
-        // Category Helpers
         function getCategoryDisplayLabel(tx) {
-            const base = tx?.category || 'Lainnya';
-            const detail = typeof tx?.categoryDetail === 'string' ? tx.categoryDetail.trim() : '';
-            return base === 'Lainnya' && detail ? `Lainnya: ${detail}` : base;
+            const base = tx?.category || "Lainnya";
+            const detail = typeof tx?.categoryDetail === "string" ? tx.categoryDetail.trim() : "";
+            return base === "Lainnya" && detail ? `Lainnya: ${detail}` : base;
         }
 
         function getCategoryBadge(category) {
-            const base = String(category || '').split(':')[0];
+            const base = String(category || "").split(":")[0];
             const map = {
-                'Gaji': { icon: 'fa-briefcase', bg: 'bg-emerald-50 text-emerald-700' },
-                'Tabungan': { icon: 'fa-piggy-bank', bg: 'bg-teal-50 text-teal-700' },
-                'Kebutuhan Rumah': { icon: 'fa-house', bg: 'bg-sky-50 text-sky-700' },
-                'Kuliah': { icon: 'fa-graduation-cap', bg: 'bg-indigo-50 text-indigo-700' },
-                'Motor': { icon: 'fa-motorcycle', bg: 'bg-amber-50 text-amber-700' },
-                'Lainnya': { icon: 'fa-tag', bg: 'bg-slate-100 text-slate-600' }
+                Gaji: { icon: "fa-briefcase", bg: "bg-emerald-50 text-emerald-700" },
+                Tabungan: { icon: "fa-piggy-bank", bg: "bg-teal-50 text-teal-700" },
+                "Kebutuhan Rumah": { icon: "fa-house", bg: "bg-sky-50 text-sky-700" },
+                Kuliah: { icon: "fa-graduation-cap", bg: "bg-indigo-50 text-indigo-700" },
+                Motor: { icon: "fa-motorcycle", bg: "bg-amber-50 text-amber-700" },
+                Lainnya: { icon: "fa-tag", bg: "bg-slate-100 text-slate-600" }
             };
-            return map[base] || map['Lainnya'];
+            return map[base] || map.Lainnya;
         }
 
-        // Render Functions
         function getSeserahanTotalTarget() {
             const items = Array.isArray(specialGoals.seserahan?.items) ? specialGoals.seserahan.items : [];
             return items.reduce((sum, item) => sum + (Math.max(0, Number(item.price) || 0) * Math.max(1, parseInt(item.qty, 10) || 1)), 0);
@@ -1130,86 +875,72 @@
             const totalTarget = getSeserahanTotalTarget();
             const rawPct = totalTarget > 0 ? Math.round((bal / totalTarget) * 100) : 0;
 
-            document.getElementById('seserahan-balance-text').textContent = formatRupiah(bal);
-            document.getElementById('seserahan-target-text').textContent = formatRupiah(totalTarget);
-            document.getElementById('seserahan-table-total').textContent = formatRupiah(totalTarget);
-            document.getElementById('seserahan-item-count').textContent = `${items.length} barang`;
-            document.getElementById('seserahan-percent-badge').textContent = `${rawPct}%`;
-            document.getElementById('seserahan-progress-bar').style.width = `${Math.min(100, rawPct)}%`;
+            document.getElementById("seserahan-balance-text").textContent = formatRupiah(bal);
+            document.getElementById("seserahan-target-text").textContent = formatRupiah(totalTarget);
+            document.getElementById("seserahan-table-total").textContent = formatRupiah(totalTarget);
+            document.getElementById("seserahan-item-count").textContent = `${items.length} barang`;
+            document.getElementById("seserahan-percent-badge").textContent = `${rawPct}%`;
+            document.getElementById("seserahan-progress-bar").style.width = `${Math.min(100, rawPct)}%`;
 
-            const statusEl = document.getElementById('seserahan-status-msg');
+            const statusEl = document.getElementById("seserahan-status-msg");
             if (!items.length) {
-                statusEl.textContent = 'Tambahkan daftar barang seserahan untuk mulai menghitung target jumlah otomatis.';
-                statusEl.className = 'text-xs text-slate-500 mb-5';
+                statusEl.textContent = "Tambahkan daftar barang seserahan untuk mulai menghitung target jumlah otomatis.";
+                statusEl.className = "text-xs text-slate-500 mb-5";
             } else if (rawPct >= 100) {
-                statusEl.textContent = '🎉 Luar biasa! Total yang sudah dikeluarkan sudah mencukupi seluruh target daftar seserahan.';
-                statusEl.className = 'text-xs text-violet-700 font-semibold mb-5';
+                statusEl.textContent = "🎉 Luar biasa! Total yang sudah dikeluarkan sudah mencukupi seluruh target daftar seserahan.";
+                statusEl.className = "text-xs text-violet-700 font-semibold mb-5";
             } else {
                 statusEl.textContent = `Sisa ${formatRupiah(totalTarget - bal)} lagi untuk memenuhi seluruh target jumlah seserahan.`;
-                statusEl.className = 'text-xs text-slate-500 mb-5';
+                statusEl.className = "text-xs text-slate-500 mb-5";
             }
 
-            const tbody = document.getElementById('seserahan-items-tbody');
+            const tbody = document.getElementById("seserahan-items-tbody");
             if (!items.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 text-xs">
-                            <i class="fa-solid fa-box-open text-2xl text-violet-200 mb-2 block"></i>
-                            Belum ada barang seserahan. Klik <strong>Tambah Barang</strong> untuk mulai menyusun daftar.
-                        </td>
-                    </tr>`;
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400 text-xs"><i class="fa-solid fa-box-open text-2xl text-violet-200 mb-2 block"></i>Belum ada barang seserahan. Klik <strong>Tambah Barang</strong> untuk mulai menyusun daftar.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = items.map((item) => {
                 const price = Math.max(0, Number(item.price) || 0);
                 const qty = Math.max(1, parseInt(item.qty, 10) || 1);
-                const subtotal = price * qty;
-                return `
-                    <tr class="hover:bg-violet-50/30 transition">
-                        <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
-                        <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${formatRupiah(price)}</td>
-                        <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 font-bold text-xs">${qty}</span></td>
-                        <td class="py-3 px-4 text-right font-bold text-violet-700 whitespace-nowrap">${formatRupiah(subtotal)}</td>
-                        <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1">
-                                <button type="button" data-edit-ses-id="${escapeHtml(item.id)}" title="Edit barang" class="btn-edit-seserahan w-8 h-8 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 flex items-center justify-center transition"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                                <button type="button" data-del-ses-id="${escapeHtml(item.id)}" title="Hapus barang" class="btn-del-seserahan w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                            </div>
-                        </td>
-                    </tr>`;
-            }).join('');
+                return `<tr class="hover:bg-violet-50/30 transition">
+                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+                    <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${formatRupiah(price)}</td>
+                    <td class="py-3 px-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 font-bold text-xs">${qty}</span></td>
+                    <td class="py-3 px-4 text-right font-bold text-violet-700 whitespace-nowrap">${formatRupiah(price * qty)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" data-edit-ses-id="${escapeHtml(item.id)}" title="Edit barang" class="btn-edit-seserahan w-8 h-8 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 flex items-center justify-center transition"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button type="button" data-del-ses-id="${escapeHtml(item.id)}" title="Hapus barang" class="btn-del-seserahan w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join("");
 
-            tbody.querySelectorAll('.btn-edit-seserahan').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const id = btn.getAttribute('data-edit-ses-id');
-                    const found = (specialGoals.seserahan?.items || []).find((i) => i.id === id);
-                    if (!found) return;
-                    seserahanItemIdInput.value = found.id;
-                    inputSeserahanName.value = found.name || '';
-                    inputSeserahanPrice.value = formatInputRupiah(found.price);
-                    inputSeserahanQty.value = String(Math.max(1, parseInt(found.qty, 10) || 1));
-                    document.getElementById('seserahan-item-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-violet-600"></i> Edit Barang Seserahan';
-                    updateSeserahanSubtotalPreview();
-                    showModal(seserahanItemModal);
-                });
-            });
+            tbody.querySelectorAll(".btn-edit-seserahan").forEach((btn) => btn.addEventListener("click", () => {
+                const found = (specialGoals.seserahan?.items || []).find((i) => i.id === btn.getAttribute("data-edit-ses-id"));
+                if (!found) return;
+                seserahanItemIdInput.value = found.id;
+                inputSeserahanName.value = found.name || "";
+                inputSeserahanPrice.value = formatInputRupiah(found.price);
+                inputSeserahanQty.value = String(Math.max(1, parseInt(found.qty, 10) || 1));
+                document.getElementById("seserahan-item-modal-title").innerHTML = '<i class="fa-solid fa-pen-to-square text-violet-600"></i> Edit Barang Seserahan';
+                updateSeserahanSubtotalPreview();
+                showModal(seserahanItemModal);
+            }));
 
-            tbody.querySelectorAll('.btn-del-seserahan').forEach((btn) => {
-                btn.addEventListener('click', async () => {
-                    const id = btn.getAttribute('data-del-ses-id');
-                    specialGoals.seserahan.items = (specialGoals.seserahan.items || []).filter((i) => i.id !== id);
-                    await persistSpecialGoals();
-                    renderSeserahanGoal();
-                    showToast('Barang seserahan dihapus.', 'success');
-                });
-            });
+            tbody.querySelectorAll(".btn-del-seserahan").forEach((btn) => btn.addEventListener("click", async () => {
+                specialGoals.seserahan.items = (specialGoals.seserahan.items || []).filter((i) => i.id !== btn.getAttribute("data-del-ses-id"));
+                await persistSpecialGoals();
+                renderSeserahanGoal();
+                showToast("Barang seserahan dihapus.", "success");
+            }));
         }
 
         function renderSpecialGoals() {
             [
-                { key: 'nikah', emptyMsg: 'Yuk mulai menabung untuk hari bahagiamu.', doneMsg: '🎉 Luar biasa! Target Tabungan Nikah sudah tercapai.' },
-                { key: 'emas', emptyMsg: 'Sisihkan rutin untuk tabungan emas masa depan.', doneMsg: '🎉 Hebat! Target Tabungan Emas sudah tercapai.' }
+                { key: "nikah", emptyMsg: "Yuk mulai menabung untuk hari bahagiamu.", doneMsg: "🎉 Luar biasa! Target Tabungan Nikah sudah tercapai." },
+                { key: "emas", emptyMsg: "Sisihkan rutin untuk tabungan emas masa depan.", doneMsg: "🎉 Hebat! Target Tabungan Emas sudah tercapai." }
             ].forEach(({ key, emptyMsg, doneMsg }) => {
                 const data = specialGoals[key] || { balance: 0, target: 1 };
                 const bal = Math.max(0, Number(data.balance) || 0);
@@ -1225,21 +956,16 @@
         }
 
         function renderUI() {
-            userGreetingName.textContent = currentUser.displayName || 'Tamu Demo';
+            userGreetingName.textContent = currentUser.displayName || "Tamu Demo";
             updateSyncStatusUI();
             renderSpecialGoals();
 
             let totalIncomeAll = 0, totalExpenseAll = 0, monthIncome = 0, monthExpense = 0;
             transactions.forEach((tx) => {
                 const amt = Math.max(0, Number(tx.amount) || 0);
-                const isThisMonth = String(tx.date || '').startsWith(currentYearMonth);
-                if (tx.type === 'pemasukan') {
-                    totalIncomeAll += amt;
-                    if (isThisMonth) monthIncome += amt;
-                } else {
-                    totalExpenseAll += amt;
-                    if (isThisMonth) monthExpense += amt;
-                }
+                const isThisMonth = String(tx.date || "").startsWith(currentYearMonth);
+                if (tx.type === "pemasukan") { totalIncomeAll += amt; if (isThisMonth) monthIncome += amt; }
+                else { totalExpenseAll += amt; if (isThisMonth) monthExpense += amt; }
             });
 
             summaryBalance.textContent = formatRupiah(totalIncomeAll - totalExpenseAll);
@@ -1251,484 +977,345 @@
             targetSavedText.innerHTML = `${formatRupiah(safeSaved)} <span class="text-xs font-normal text-slate-400">/ ${formatRupiah(monthlyTarget)}</span>`;
             targetPercentBadge.textContent = `${rawPercent}%`;
             targetProgressBar.style.width = `${Math.min(100, rawPercent)}%`;
-            if (rawPercent >= 100) {
-                targetStatusMsg.textContent = '🎉 Hebat! Target tabungan bulan ini sudah tercapai.';
-                targetStatusMsg.className = 'text-xs text-emerald-600 font-semibold mt-2';
-            } else {
-                targetStatusMsg.textContent = `Kurang ${formatRupiah(Math.max(0, monthlyTarget - safeSaved))} lagi menuju target bulan ini.`;
-                targetStatusMsg.className = 'text-xs text-slate-500 mt-2';
-            }
+            targetStatusMsg.textContent = rawPercent >= 100 ? "🎉 Hebat! Target tabungan bulan ini sudah tercapai." : `Kurang ${formatRupiah(Math.max(0, monthlyTarget - safeSaved))} lagi menuju target bulan ini.`;
+            targetStatusMsg.className = rawPercent >= 100 ? "text-xs text-emerald-600 font-semibold mt-2" : "text-xs text-slate-500 mt-2";
 
             const filtered = transactions
-                .filter((tx) => currentFilter === 'semua' || tx.type === currentFilter)
-                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+                .filter((tx) => currentFilter === "semua" || tx.type === currentFilter)
+                .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
 
             txCountLabel.textContent = `${filtered.length} transaksi ditampilkan`;
-
             if (!filtered.length) {
-                txListEl.innerHTML = `
-                    <div class="py-12 text-center border-2 border-dashed border-slate-100 rounded-2xl">
-                        <div class="w-12 h-12 rounded-full bg-slate-50 text-slate-300 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-receipt text-xl"></i></div>
-                        <p class="text-sm font-semibold text-slate-600">Belum ada transaksi</p>
-                        <p class="text-xs text-slate-400 mt-1">Tambahkan transaksi pertama kamu lewat formulir di samping.</p>
-                    </div>`;
+                txListEl.innerHTML = '<div class="py-12 text-center border-2 border-dashed border-slate-100 rounded-2xl"><div class="w-12 h-12 rounded-full bg-slate-50 text-slate-300 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-receipt text-xl"></i></div><p class="text-sm font-semibold text-slate-600">Belum ada transaksi</p><p class="text-xs text-slate-400 mt-1">Tambahkan transaksi pertama kamu lewat formulir di samping.</p></div>';
                 return;
             }
 
             txListEl.innerHTML = filtered.map((tx) => {
-                const isIncome = tx.type === 'pemasukan';
+                const isIncome = tx.type === "pemasukan";
                 const badge = getCategoryBadge(tx.category);
-                return `
-                    <div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/20 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl ${badge.bg} flex items-center justify-center shrink-0"><i class="fa-solid ${badge.icon}"></i></div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getCategoryDisplayLabel(tx))}</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${isIncome ? 'bg-teal-100 text-teal-700' : 'bg-rose-100 text-rose-700'}">${isIncome ? 'Masuk' : 'Keluar'}</span>
-                                </div>
-                                ${tx.note ? `<p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(tx.note)}</p>` : ''}
-                                <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatTanggal(tx.date)}</p>
+                return `<div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/20 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl ${badge.bg} flex items-center justify-center shrink-0"><i class="fa-solid ${badge.icon}"></i></div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getCategoryDisplayLabel(tx))}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${isIncome ? "bg-teal-100 text-teal-700" : "bg-rose-100 text-rose-700"}">${isIncome ? "Masuk" : "Keluar"}</span>
                             </div>
+                            ${tx.note ? `<p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(tx.note)}</p>` : ""}
+                            <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatTanggal(tx.date)}</p>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            <p class="text-sm sm:text-base font-bold ${isIncome ? 'text-teal-600' : 'text-rose-600'}">${isIncome ? '+' : '-'} ${formatRupiah(tx.amount)}</p>
-                            <button type="button" data-delete-id="${escapeHtml(tx.id)}" title="Hapus transaksi" class="delete-btn w-8 h-8 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-sm"></i></button>
-                        </div>
-                    </div>`;
-            }).join('');
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <p class="text-sm sm:text-base font-bold ${isIncome ? "text-teal-600" : "text-rose-600"}">${isIncome ? "+" : "-"} ${formatRupiah(tx.amount)}</p>
+                        <button type="button" data-delete-id="${escapeHtml(tx.id)}" title="Hapus transaksi" class="delete-btn w-8 h-8 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                    </div>
+                </div>`;
+            }).join("");
 
-            txListEl.querySelectorAll('.delete-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    pendingDeleteId = btn.getAttribute('data-delete-id');
-                    showModal(deleteModal);
-                });
-            });
+            txListEl.querySelectorAll(".delete-btn").forEach((btn) => btn.addEventListener("click", () => { pendingDeleteId = btn.getAttribute("data-delete-id"); showModal(deleteModal); }));
         }
 
-        // Detail Modal
         function openDetailModal(type) {
             activeDetailType = type;
-            const isIncome = type === 'pemasukan';
-            const header = document.getElementById('detail-modal-header');
-            const titleEl = document.getElementById('detail-modal-title');
-            const totalEl = document.getElementById('detail-modal-total');
-            const catEl = document.getElementById('detail-category-breakdown');
-            const listEl = document.getElementById('detail-tx-list');
+            const isIncome = type === "pemasukan";
+            document.getElementById("detail-modal-header").className = `p-5 border-b border-slate-100 flex items-center justify-between gap-3 ${isIncome ? "bg-teal-50/70" : "bg-rose-50/70"}`;
+            document.getElementById("detail-modal-title").innerHTML = `<i class="fa-solid ${isIncome ? "fa-arrow-trend-up text-teal-600" : "fa-arrow-trend-down text-rose-600"}"></i> Rincian ${isIncome ? "Pemasukan" : "Pengeluaran"}`;
+            const totalEl = document.getElementById("detail-modal-total");
+            totalEl.className = `text-xl font-bold ${isIncome ? "text-teal-600" : "text-rose-600"}`;
 
-            header.className = `p-5 border-b border-slate-100 flex items-center justify-between gap-3 ${isIncome ? 'bg-teal-50/70' : 'bg-rose-50/70'}`;
-            titleEl.innerHTML = `<i class="fa-solid ${isIncome ? 'fa-arrow-trend-up text-teal-600' : 'fa-arrow-trend-down text-rose-600'}"></i> Rincian ${isIncome ? 'Pemasukan' : 'Pengeluaran'}`;
-            totalEl.className = `text-xl font-bold ${isIncome ? 'text-teal-600' : 'text-rose-600'}`;
-
-            const filtered = transactions
-                .filter((tx) => tx.type === type)
-                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-
+            const filtered = transactions.filter((tx) => tx.type === type).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
             const total = filtered.reduce((acc, tx) => acc + Math.max(0, Number(tx.amount) || 0), 0);
             totalEl.textContent = formatRupiah(total);
 
             const catMap = {};
-            filtered.forEach((tx) => {
-                const k = getCategoryDisplayLabel(tx);
-                catMap[k] = (catMap[k] || 0) + Math.max(0, Number(tx.amount) || 0);
-            });
+            filtered.forEach((tx) => { const k = getCategoryDisplayLabel(tx); catMap[k] = (catMap[k] || 0) + Math.max(0, Number(tx.amount) || 0); });
             const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
 
-            catEl.innerHTML = catEntries.length
+            document.getElementById("detail-category-breakdown").innerHTML = catEntries.length
                 ? catEntries.map(([cat, amt]) => {
                     const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
                     const badge = getCategoryBadge(cat);
-                    return `
-                        <div class="space-y-1">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-semibold text-slate-700 flex items-center gap-2"><i class="fa-solid ${badge.icon} ${isIncome ? 'text-teal-600' : 'text-rose-600'}"></i>${escapeHtml(cat)}</span>
-                                <span class="font-bold text-slate-700">${formatRupiah(amt)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
-                            </div>
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${isIncome ? 'bg-teal-500' : 'bg-rose-500'} rounded-full" style="width: ${pct}%;"></div></div>
-                        </div>`;
-                }).join('')
-                : `<p class="text-xs text-slate-400 italic">Belum ada data ${isIncome ? 'pemasukan' : 'pengeluaran'}.</p>`;
+                    return `<div class="space-y-1"><div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-700 flex items-center gap-2"><i class="fa-solid ${badge.icon} ${isIncome ? "text-teal-600" : "text-rose-600"}"></i>${escapeHtml(cat)}</span><span class="font-bold text-slate-700">${formatRupiah(amt)} <span class="text-slate-400 font-normal">(${pct}%)</span></span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${isIncome ? "bg-teal-500" : "bg-rose-500"} rounded-full" style="width: ${pct}%;"></div></div></div>`;
+                }).join("")
+                : `<p class="text-xs text-slate-400 italic">Belum ada data ${isIncome ? "pemasukan" : "pengeluaran"}.</p>`;
 
-            listEl.innerHTML = filtered.length
+            document.getElementById("detail-tx-list").innerHTML = filtered.length
                 ? filtered.map((tx) => {
                     const badge = getCategoryBadge(tx.category);
-                    return `
-                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-9 h-9 rounded-xl ${badge.bg} flex items-center justify-center shrink-0"><i class="fa-solid ${badge.icon} text-sm"></i></div>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(getCategoryDisplayLabel(tx))}</p>
-                                    ${tx.note ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(tx.note)}</p>` : ''}
-                                    <p class="text-[10px] text-slate-400">${formatTanggal(tx.date)}</p>
-                                </div>
-                            </div>
-                            <span class="text-xs font-bold shrink-0 ${isIncome ? 'text-teal-600' : 'text-rose-600'}">${isIncome ? '+' : '-'} ${formatRupiah(tx.amount)}</span>
-                        </div>`;
-                }).join('')
-                : `<p class="text-xs text-slate-400 italic text-center py-4">Tidak ada transaksi untuk ditampilkan.</p>`;
+                    return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl ${badge.bg} flex items-center justify-center shrink-0"><i class="fa-solid ${badge.icon} text-sm"></i></div><div class="min-w-0"><p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(getCategoryDisplayLabel(tx))}</p>${tx.note ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(tx.note)}</p>` : ""}<p class="text-[10px] text-slate-400">${formatTanggal(tx.date)}</p></div></div><span class="text-xs font-bold shrink-0 ${isIncome ? "text-teal-600" : "text-rose-600"}">${isIncome ? "+" : "-"} ${formatRupiah(tx.amount)}</span></div>`;
+                }).join("")
+                : '<p class="text-xs text-slate-400 italic text-center py-4">Tidak ada transaksi untuk ditampilkan.</p>';
 
             showModal(detailModal);
         }
 
-        // Input Formatters
         function updateSeserahanSubtotalPreview() {
-            const price = parseRupiah(inputSeserahanPrice.value);
-            const qty = Math.max(1, parseInt(inputSeserahanQty.value, 10) || 1);
-            seserahanItemSubtotalPreview.textContent = formatRupiah(price * qty);
+            seserahanItemSubtotalPreview.textContent = formatRupiah(parseRupiah(inputSeserahanPrice.value) * Math.max(1, parseInt(inputSeserahanQty.value, 10) || 1));
         }
+        [txAmountInput, inputTargetAmount, inputSpecialGoalAmount, inputSeserahanPrice].forEach((el) => el?.addEventListener("input", (e) => { e.target.value = formatInputRupiah(e.target.value); if (el === inputSeserahanPrice) updateSeserahanSubtotalPreview(); }));
+        inputSeserahanQty?.addEventListener("input", updateSeserahanSubtotalPreview);
 
-        [txAmountInput, inputTargetAmount, inputSpecialGoalAmount, inputSeserahanPrice].forEach((el) => {
-            el?.addEventListener('input', (e) => {
-                e.target.value = formatInputRupiah(e.target.value);
-                if (el === inputSeserahanPrice) updateSeserahanSubtotalPreview();
-            });
-        });
-        inputSeserahanQty?.addEventListener('input', updateSeserahanSubtotalPreview);
-
-        txCategorySelect.addEventListener('change', () => {
-            const isOther = txCategorySelect.value === 'Lainnya';
-            txCustomCategoryWrap.classList.toggle('hidden', !isOther);
+        txCategorySelect.addEventListener("change", () => {
+            const isOther = txCategorySelect.value === "Lainnya";
+            txCustomCategoryWrap.classList.toggle("hidden", !isOther);
             txCustomCategoryInput.required = isOther;
-            if (!isOther) txCustomCategoryInput.value = '';
+            if (!isOther) txCustomCategoryInput.value = "";
         });
 
-        // Auth State Listener (Firebase)
-        if (auth) {
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
-                    cloudUser = user;
-                    mode = 'cloud';
-                    currentUser = { displayName: user.displayName || user.email?.split('@')[0] || 'Pengguna' };
-                    authView.classList.add('hidden');
-                    dashboardView.classList.remove('hidden');
-                    startCloudListeners(user);
-                    renderUI();
-                } else if (mode === 'cloud') {
+        // Auth State Supabase
+        if (supabase) {
+            const { data } = supabase.auth.onAuthStateChange(async (_event, session) => {
+                if (session?.user) {
+                    await startCloudSession(session.user);
+                } else if (mode === "cloud") {
                     stopCloudListeners();
                     cloudUser = null;
-                    dashboardView.classList.add('hidden');
-                    authView.classList.remove('hidden');
+                    mode = "demo";
+                    dashboardView.classList.add("hidden");
+                    authView.classList.remove("hidden");
                 }
             });
+            authSub = data?.subscription || null;
         }
 
-        // Auth Form Events
-        document.getElementById('btn-logout').addEventListener('click', async () => {
+        document.getElementById("btn-logout").addEventListener("click", async () => {
             stopCloudListeners();
-            if (mode === 'cloud' && auth) {
-                await signOut(auth).catch((e) => console.error(e));
-            }
+            if (mode === "cloud" && supabase) await supabase.auth.signOut().catch((e) => console.error(e));
             cloudUser = null;
-            mode = 'demo';
-            dashboardView.classList.add('hidden');
-            authView.classList.remove('hidden');
-            setAuthTab('login');
-            showToast('Berhasil keluar ke halaman login.', 'success');
+            mode = "demo";
+            dashboardView.classList.add("hidden");
+            authView.classList.remove("hidden");
+            setAuthTab("login");
+            showToast("Berhasil keluar ke halaman login.", "success");
         });
 
-        document.getElementById('btn-demo-login').addEventListener('click', () => {
+        document.getElementById("btn-demo-login").addEventListener("click", () => {
             stopCloudListeners();
-            mode = 'demo';
+            mode = "demo";
             cloudUser = null;
-            currentUser = { displayName: 'Tamu Demo' };
+            currentUser = { displayName: "Tamu Demo" };
             loadDemoState();
-            authView.classList.add('hidden');
-            dashboardView.classList.remove('hidden');
+            authView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
             renderUI();
-            showToast('Masuk sebagai Tamu (Mode Preview Lokal).', 'success');
+            showToast("Masuk sebagai Tamu (Mode Preview Lokal).", "success");
         });
 
-        loginForm.addEventListener('submit', async (e) => {
+        loginForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
             if (!email || !password) return;
 
-            if (isFirebaseConfigured && auth) {
-                try {
-                    await signInWithEmailAndPassword(auth, email, password);
-                    showToast('Berhasil masuk ke Cloud!', 'success');
-                } catch (err) {
-                    showToast(`Gagal masuk: ${err.message}`, 'error');
-                }
+            if (isSupabaseConfigured && supabase) {
+                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) { showToast(`Gagal masuk: ${error.message}`, "error"); return; }
+                showToast("Berhasil masuk ke Supabase!", "success");
                 return;
             }
 
-            // Fallback lokal jika Firebase belum dikonfigurasi
             const users = loadUsersLocal();
             const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-            if (found && found.password !== password) {
-                showToast('Password salah untuk akun tersebut.', 'error');
-                return;
-            }
-            if (!found && users.length > 0) {
-                showToast('Akun belum terdaftar. Pilih tab Buat Akun.', 'error');
-                return;
-            }
-            mode = 'demo';
-            currentUser = { displayName: found ? found.name : (email.split('@')[0] || 'Pengguna') };
+            if (found && found.password !== password) { showToast("Password salah untuk akun tersebut.", "error"); return; }
+            if (!found && users.length > 0) { showToast("Akun belum terdaftar. Pilih tab Buat Akun.", "error"); return; }
+            mode = "demo";
+            currentUser = { displayName: found ? found.name : (email.split("@")[0] || "Pengguna") };
             loadDemoState();
             saveLocalState();
-            authView.classList.add('hidden');
-            dashboardView.classList.remove('hidden');
+            authView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
             renderUI();
-            showToast('Berhasil masuk (Mode Lokal).', 'success');
+            showToast("Berhasil masuk (Mode Lokal).", "success");
         });
 
-        registerForm.addEventListener('submit', async (e) => {
+        registerForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const name = document.getElementById('register-name').value.trim();
-            const email = document.getElementById('register-email').value.trim();
-            const password = document.getElementById('register-password').value;
+            const name = document.getElementById("register-name").value.trim();
+            const email = document.getElementById("register-email").value.trim();
+            const password = document.getElementById("register-password").value;
+            if (!name || !email || password.length < 6) { showToast("Lengkapi semua data (password minimal 6 karakter).", "error"); return; }
 
-            if (!name || !email || password.length < 6) {
-                showToast('Lengkapi semua data (password minimal 6 karakter).', 'error');
-                return;
-            }
-
-            if (isFirebaseConfigured && auth) {
-                try {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    await updateProfile(cred.user, { displayName: name });
-                    currentUser = { displayName: name };
-                    registerForm.reset();
-                    showToast('Akun berhasil dibuat & masuk ke Dashboard!', 'success');
-                } catch (err) {
-                    showToast(`Gagal daftar: ${err.message}`, 'error');
+            if (isSupabaseConfigured && supabase) {
+                const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name } } });
+                if (error) { showToast(`Gagal daftar: ${error.message}`, "error"); return; }
+                registerForm.reset();
+                if (data.session?.user) {
+                    showToast("Akun berhasil dibuat & masuk ke Dashboard!", "success");
+                } else {
+                    setAuthTab("login");
+                    showToast("Akun dibuat. Cek email untuk verifikasi lalu masuk.", "success");
                 }
                 return;
             }
 
-            // Fallback lokal jika Firebase belum dikonfigurasi
             const users = loadUsersLocal();
-            if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-                showToast('Email sudah terdaftar di browser ini.', 'error');
-                return;
-            }
+            if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) { showToast("Email sudah terdaftar di browser ini.", "error"); return; }
             users.push({ name, email, password, createdAt: Date.now() });
             saveUsersLocal(users);
             registerForm.reset();
-            document.getElementById('login-email').value = email;
-            document.getElementById('login-password').value = '';
-            setAuthTab('login');
-            showToast('Akun lokal berhasil dibuat! Silakan masuk.', 'success');
+            document.getElementById("login-email").value = email;
+            document.getElementById("login-password").value = "";
+            setAuthTab("login");
+            showToast("Akun lokal berhasil dibuat! Silakan masuk.", "success");
         });
 
-        // Target Modal Events
-        document.getElementById('open-target-modal').addEventListener('click', () => {
-            inputTargetAmount.value = formatInputRupiah(monthlyTarget);
-            showModal(targetModal);
-        });
-        document.getElementById('close-target-modal').addEventListener('click', () => hideModal(targetModal));
-        document.getElementById('cancel-target-modal').addEventListener('click', () => hideModal(targetModal));
-        document.getElementById('target-form').addEventListener('submit', async (e) => {
+        // Modals & Forms
+        document.getElementById("open-target-modal").addEventListener("click", () => { inputTargetAmount.value = formatInputRupiah(monthlyTarget); showModal(targetModal); });
+        document.getElementById("close-target-modal").addEventListener("click", () => hideModal(targetModal));
+        document.getElementById("cancel-target-modal").addEventListener("click", () => hideModal(targetModal));
+        document.getElementById("target-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const val = parseRupiah(inputTargetAmount.value);
-            if (val <= 0) { showToast('Masukkan target nominal yang valid.', 'error'); return; }
+            if (val <= 0) { showToast("Masukkan target nominal yang valid.", "error"); return; }
             monthlyTarget = val;
-            await persistMonthlyTarget(val);
+            await persistMonthlyTarget();
             renderUI();
             hideModal(targetModal);
-            showToast('Target tabungan bulanan diperbarui!', 'success');
+            showToast("Target tabungan bulanan diperbarui!", "success");
         });
 
-        // Special Goals Modal Events
-        document.querySelectorAll('.special-goal-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const key = btn.getAttribute('data-goal-key');
-                const action = btn.getAttribute('data-goal-action');
-                activeSpecialGoal = { key, action };
+        document.querySelectorAll(".special-goal-btn").forEach((btn) => btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-goal-key");
+            const action = btn.getAttribute("data-goal-action");
+            activeSpecialGoal = { key, action };
+            const titleEl = document.getElementById("special-goal-modal-title");
+            const labelEl = document.getElementById("special-goal-input-label");
+            const helperEl = document.getElementById("special-goal-helper");
+            const saveBtn = document.getElementById("save-special-goal-btn");
+            const goalData = specialGoals[key] || { balance: 0, target: 0 };
+            const isBalance = action === "balance";
+            specialGoalModeWrap.classList.toggle("hidden", !isBalance);
 
-                const titleEl = document.getElementById('special-goal-modal-title');
-                const labelEl = document.getElementById('special-goal-input-label');
-                const helperEl = document.getElementById('special-goal-helper');
-                const saveBtn = document.getElementById('save-special-goal-btn');
+            if (key === "seserahan") {
+                titleEl.innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Edit Total Dikeluarkan (Seserahan)';
+                labelEl.textContent = "Nominal Pengeluaran Seserahan (Rp)";
+                sgModeAddLabel.textContent = "+ Tambah Pengeluaran";
+                sgModeSetLabel.textContent = "Ganti Total Dikeluarkan";
+                helperEl.textContent = `Total sudah dikeluarkan saat ini: ${formatRupiah(goalData.balance)}`;
+                saveBtn.className = "flex-1 px-4 py-2.5 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition shadow-sm";
+                specialGoalForm.querySelector('input[name="sg-mode"][value="set"]').checked = true;
+                inputSpecialGoalAmount.value = formatInputRupiah(goalData.balance);
+            } else {
+                const isNikah = key === "nikah";
+                titleEl.innerHTML = `<i class="fa-solid ${isNikah ? "fa-heart text-rose-500" : "fa-coins text-amber-500"}"></i> ${isBalance ? "Update Saldo" : "Atur Target"} ${isNikah ? "Tabungan Nikah" : "Tabungan Emas"}`;
+                labelEl.textContent = isBalance ? "Nominal (Rp)" : "Target Baru (Rp)";
+                sgModeAddLabel.textContent = "+ Tambah ke Saldo";
+                sgModeSetLabel.textContent = "Ganti Total Saldo";
+                helperEl.textContent = isBalance ? `Saldo saat ini: ${formatRupiah(goalData.balance)}` : `Target saat ini: ${formatRupiah(goalData.target)}`;
+                saveBtn.className = isNikah ? "flex-1 px-4 py-2.5 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition shadow-sm" : "flex-1 px-4 py-2.5 rounded-xl bg-amber-500 text-white font-semibold hover:bg-amber-600 transition shadow-sm";
+                specialGoalForm.querySelector('input[name="sg-mode"][value="add"]').checked = true;
+                inputSpecialGoalAmount.value = isBalance ? "" : formatInputRupiah(goalData.target);
+            }
+            showModal(specialGoalModal);
+        }));
 
-                const goalData = specialGoals[key] || { balance: 0, target: 0 };
-                const isBalance = action === 'balance';
-                specialGoalModeWrap.classList.toggle('hidden', !isBalance);
-
-                if (key === 'seserahan') {
-                    titleEl.innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Edit Total Dikeluarkan (Seserahan)';
-                    labelEl.textContent = 'Nominal Pengeluaran Seserahan (Rp)';
-                    sgModeAddLabel.textContent = '+ Tambah Pengeluaran';
-                    sgModeSetLabel.textContent = 'Ganti Total Dikeluarkan';
-                    helperEl.textContent = `Total sudah dikeluarkan saat ini: ${formatRupiah(goalData.balance)}`;
-                    saveBtn.className = 'flex-1 px-4 py-2.5 rounded-xl bg-violet-600 text-white font-semibold hover:bg-violet-700 transition shadow-sm';
-                    specialGoalForm.querySelector('input[name="sg-mode"][value="set"]').checked = true;
-                    inputSpecialGoalAmount.value = formatInputRupiah(goalData.balance);
-                } else {
-                    const isNikah = key === 'nikah';
-                    const icon = isNikah ? 'fa-heart text-rose-500' : 'fa-coins text-amber-500';
-                    const name = isNikah ? 'Tabungan Nikah' : 'Tabungan Emas';
-                    titleEl.innerHTML = `<i class="fa-solid ${icon}"></i> ${isBalance ? 'Update Saldo' : 'Atur Target'} ${name}`;
-                    labelEl.textContent = isBalance ? 'Nominal (Rp)' : 'Target Baru (Rp)';
-                    sgModeAddLabel.textContent = '+ Tambah ke Saldo';
-                    sgModeSetLabel.textContent = 'Ganti Total Saldo';
-                    helperEl.textContent = isBalance ? `Saldo saat ini: ${formatRupiah(goalData.balance)}` : `Target saat ini: ${formatRupiah(goalData.target)}`;
-                    saveBtn.className = isNikah
-                        ? 'flex-1 px-4 py-2.5 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition shadow-sm'
-                        : 'flex-1 px-4 py-2.5 rounded-xl bg-amber-500 text-white font-semibold hover:bg-amber-600 transition shadow-sm';
-                    specialGoalForm.querySelector('input[name="sg-mode"][value="add"]').checked = true;
-                    inputSpecialGoalAmount.value = isBalance ? '' : formatInputRupiah(goalData.target);
-                }
-                showModal(specialGoalModal);
-            });
-        });
-        document.getElementById('close-special-goal-modal').addEventListener('click', () => hideModal(specialGoalModal));
-        document.getElementById('cancel-special-goal-modal').addEventListener('click', () => hideModal(specialGoalModal));
-
-        specialGoalForm.addEventListener('submit', async (e) => {
+        document.getElementById("close-special-goal-modal").addEventListener("click", () => hideModal(specialGoalModal));
+        document.getElementById("cancel-special-goal-modal").addEventListener("click", () => hideModal(specialGoalModal));
+        specialGoalForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const { key, action } = activeSpecialGoal;
             const amount = parseRupiah(inputSpecialGoalAmount.value);
-            const modeRadio = specialGoalForm.querySelector('input[name="sg-mode"]:checked')?.value || 'add';
+            const modeRadio = specialGoalForm.querySelector('input[name="sg-mode"]:checked')?.value || "add";
 
-            if (key === 'seserahan') {
-                const currentBal = Math.max(0, Number(specialGoals.seserahan?.balance) || 0);
-                specialGoals.seserahan.balance = modeRadio === 'add' ? currentBal + amount : amount;
+            if (key === "seserahan") {
+                specialGoals.seserahan.balance = modeRadio === "add" ? (Number(specialGoals.seserahan?.balance) || 0) + amount : amount;
                 await persistSpecialGoals();
                 renderSeserahanGoal();
                 hideModal(specialGoalModal);
-                showToast('Total yang sudah dikeluarkan berhasil diperbarui!', 'success');
+                showToast("Total yang sudah dikeluarkan berhasil diperbarui!", "success");
                 return;
             }
 
             const current = specialGoals[key];
-            if (action === 'balance') {
-                current.balance = modeRadio === 'add' ? current.balance + amount : amount;
-            } else {
-                if (amount <= 0) { showToast('Target harus lebih dari 0.', 'error'); return; }
-                current.target = amount;
-            }
+            if (action === "balance") current.balance = modeRadio === "add" ? current.balance + amount : amount;
+            else { if (amount <= 0) { showToast("Target harus lebih dari 0.", "error"); return; } current.target = amount; }
             await persistSpecialGoals();
             renderSpecialGoals();
             hideModal(specialGoalModal);
-            showToast(`Data Tabungan ${key === 'nikah' ? 'Nikah' : 'Emas'} diperbarui!`, 'success');
+            showToast(`Data Tabungan ${key === "nikah" ? "Nikah" : "Emas"} diperbarui!`, "success");
         });
 
-        // Seserahan Item Modal Events
-        document.getElementById('btn-add-seserahan-item').addEventListener('click', () => {
-            seserahanItemIdInput.value = '';
-            inputSeserahanName.value = '';
-            inputSeserahanPrice.value = '';
-            inputSeserahanQty.value = '1';
-            document.getElementById('seserahan-item-modal-title').innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Tambah Barang Seserahan';
+        document.getElementById("btn-add-seserahan-item").addEventListener("click", () => {
+            seserahanItemIdInput.value = ""; inputSeserahanName.value = ""; inputSeserahanPrice.value = ""; inputSeserahanQty.value = "1";
+            document.getElementById("seserahan-item-modal-title").innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Tambah Barang Seserahan';
             updateSeserahanSubtotalPreview();
             showModal(seserahanItemModal);
         });
-        document.getElementById('close-seserahan-item-modal').addEventListener('click', () => hideModal(seserahanItemModal));
-        document.getElementById('cancel-seserahan-item-modal').addEventListener('click', () => hideModal(seserahanItemModal));
-
-        seserahanItemForm.addEventListener('submit', async (e) => {
+        document.getElementById("close-seserahan-item-modal").addEventListener("click", () => hideModal(seserahanItemModal));
+        document.getElementById("cancel-seserahan-item-modal").addEventListener("click", () => hideModal(seserahanItemModal));
+        seserahanItemForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const id = seserahanItemIdInput.value.trim();
             const name = inputSeserahanName.value.trim();
             const price = parseRupiah(inputSeserahanPrice.value);
             const qty = Math.max(1, parseInt(inputSeserahanQty.value, 10) || 1);
-            if (!name || price <= 0) { showToast('Isi nama barang dan harga yang valid.', 'error'); return; }
-
+            if (!name || price <= 0) { showToast("Isi nama barang dan harga yang valid.", "error"); return; }
             const items = specialGoals.seserahan.items;
-            if (id) {
-                const idx = items.findIndex((i) => i.id === id);
-                if (idx >= 0) items[idx] = { id, name, price, qty };
-            } else {
-                items.push({ id: `ses-${Date.now()}`, name, price, qty });
-            }
+            if (id) { const idx = items.findIndex((i) => i.id === id); if (idx >= 0) items[idx] = { id, name, price, qty }; }
+            else items.push({ id: `ses-${Date.now()}`, name, price, qty });
             await persistSpecialGoals();
             renderSeserahanGoal();
             hideModal(seserahanItemModal);
-            showToast(id ? 'Barang seserahan diperbarui!' : 'Barang seserahan ditambahkan!', 'success');
+            showToast(id ? "Barang seserahan diperbarui!" : "Barang seserahan ditambahkan!", "success");
         });
 
-        // Detail Modal Events
-        document.getElementById('card-income').addEventListener('click', () => openDetailModal('pemasukan'));
-        document.getElementById('card-expense').addEventListener('click', () => openDetailModal('pengeluaran'));
-        document.getElementById('close-detail-modal').addEventListener('click', () => hideModal(detailModal));
+        document.getElementById("card-income").addEventListener("click", () => openDetailModal("pemasukan"));
+        document.getElementById("card-expense").addEventListener("click", () => openDetailModal("pengeluaran"));
+        document.getElementById("close-detail-modal").addEventListener("click", () => hideModal(detailModal));
 
-        // Transaction Form
-        txForm.addEventListener('submit', async (e) => {
+        txForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const type = txForm.querySelector('input[name="tx-type"]:checked')?.value || 'pemasukan';
+            const type = txForm.querySelector('input[name="tx-type"]:checked')?.value || "pemasukan";
             const category = txCategorySelect.value;
-            const categoryDetail = category === 'Lainnya' ? txCustomCategoryInput.value.trim() : '';
+            const categoryDetail = category === "Lainnya" ? txCustomCategoryInput.value.trim() : "";
             const amount = parseRupiah(txAmountInput.value);
             const date = txDateInput.value;
             const note = txNoteInput.value.trim();
-
-            if (amount <= 0) { showToast('Masukkan nominal yang valid.', 'error'); return; }
-            if (category === 'Lainnya' && !categoryDetail) { showToast('Isi keterangan kategori Lainnya.', 'error'); return; }
-
+            if (amount <= 0) { showToast("Masukkan nominal yang valid.", "error"); return; }
+            if (category === "Lainnya" && !categoryDetail) { showToast("Isi keterangan kategori Lainnya.", "error"); return; }
             await persistNewTransaction({ type, category, categoryDetail, amount, date, note, createdAt: Date.now() });
-            txAmountInput.value = '';
-            txNoteInput.value = '';
-            txCustomCategoryInput.value = '';
-            showToast('Transaksi berhasil disimpan!', 'success');
+            txAmountInput.value = ""; txNoteInput.value = ""; txCustomCategoryInput.value = "";
+            showToast("Transaksi berhasil disimpan!", "success");
         });
 
-        // Delete Modal
-        document.getElementById('cancel-delete').addEventListener('click', () => { pendingDeleteId = null; hideModal(deleteModal); });
-        document.getElementById('confirm-delete').addEventListener('click', async () => {
+        document.getElementById("cancel-delete").addEventListener("click", () => { pendingDeleteId = null; hideModal(deleteModal); });
+        document.getElementById("confirm-delete").addEventListener("click", async () => {
             if (!pendingDeleteId) return;
             await persistDeleteTransaction(pendingDeleteId);
             pendingDeleteId = null;
             hideModal(deleteModal);
-            showToast('Transaksi dihapus.', 'success');
+            showToast("Transaksi dihapus.", "success");
         });
 
-        // Filter Buttons
-        document.querySelectorAll('.filter-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                currentFilter = btn.getAttribute('data-filter');
-                document.querySelectorAll('.filter-btn').forEach((b) => {
-                    b.className = b.getAttribute('data-filter') === currentFilter
-                        ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm'
-                        : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700';
-                });
-                renderUI();
+        document.querySelectorAll(".filter-btn").forEach((btn) => btn.addEventListener("click", () => {
+            currentFilter = btn.getAttribute("data-filter");
+            document.querySelectorAll(".filter-btn").forEach((b) => {
+                b.className = b.getAttribute("data-filter") === currentFilter ? "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm" : "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700";
             });
-        });
+            renderUI();
+        }));
 
-        // Export PDF
         function exportTransactionsPdf(list, title, filename) {
-            if (!window.jspdf?.jsPDF) { showToast('Library PDF belum siap.', 'error'); return; }
+            if (!window.jspdf?.jsPDF) { showToast("Library PDF belum siap.", "error"); return; }
             const { jsPDF } = window.jspdf;
             const docPdf = new jsPDF();
-            docPdf.setFontSize(16);
-            docPdf.text(title, 14, 18);
-            docPdf.setFontSize(10);
-            docPdf.text(`Dicetak pada: ${new Date().toLocaleDateString('id-ID')}`, 14, 25);
-
-            const rows = list.map((tx) => [
-                formatTanggal(tx.date),
-                tx.type === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran',
-                getCategoryDisplayLabel(tx),
-                tx.note || '-',
-                formatRupiah(tx.amount)
-            ]);
-
+            docPdf.setFontSize(16); docPdf.text(title, 14, 18);
+            docPdf.setFontSize(10); docPdf.text(`Dicetak pada: ${new Date().toLocaleDateString("id-ID")}`, 14, 25);
             docPdf.autoTable({
                 startY: 32,
-                head: [['Tanggal', 'Tipe', 'Kategori', 'Catatan', 'Nominal']],
-                body: rows
+                head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
+                body: list.map((tx) => [formatTanggal(tx.date), tx.type === "pemasukan" ? "Pemasukan" : "Pengeluaran", getCategoryDisplayLabel(tx), tx.note || "-", formatRupiah(tx.amount)])
             });
             docPdf.save(filename);
-            showToast('PDF berhasil diunduh!', 'success');
+            showToast("PDF berhasil diunduh!", "success");
         }
 
-        document.getElementById('btn-export-pdf').addEventListener('click', () => {
-            const filtered = transactions.filter((tx) => currentFilter === 'semua' || tx.type === currentFilter);
-            exportTransactionsPdf(filtered, 'Laporan Transaksi TabunganKu', `TabunganKu-${currentYearMonth}.pdf`);
-        });
+        document.getElementById("btn-export-pdf").addEventListener("click", () => exportTransactionsPdf(transactions.filter((tx) => currentFilter === "semua" || tx.type === currentFilter), "Laporan Transaksi TabunganKu", `TabunganKu-${currentYearMonth}.pdf`));
+        document.getElementById("btn-export-detail-pdf").addEventListener("click", () => exportTransactionsPdf(transactions.filter((tx) => tx.type === activeDetailType), `Rincian ${activeDetailType === "pemasukan" ? "Pemasukan" : "Pengeluaran"} TabunganKu`, `Rincian-${activeDetailType}-${currentYearMonth}.pdf`));
 
-        document.getElementById('btn-export-detail-pdf').addEventListener('click', () => {
-            const filtered = transactions.filter((tx) => tx.type === activeDetailType);
-            exportTransactionsPdf(filtered, `Rincian ${activeDetailType === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran'} TabunganKu`, `Rincian-${activeDetailType}-${currentYearMonth}.pdf`);
-        });
+        window.addEventListener("beforeunload", () => { stopCloudListeners(); authSub?.unsubscribe?.(); });
 
-        // Inisialisasi awal (tampilkan Auth View, siapkan data demo di balik layar)
         loadDemoState();
     </script>
 </body>
 </html>
-```
