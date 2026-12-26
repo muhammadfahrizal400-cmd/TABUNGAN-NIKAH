@@ -1303,38 +1303,90 @@
 
             const totalIncome = sortedList.filter((tx) => tx.type === "pemasukan").reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
             const totalExpense = sortedList.filter((tx) => tx.type === "pengeluaran").reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+            const netTotal = totalIncome - totalExpense;
 
             docPdf.setFontSize(16);
+            docPdf.setTextColor(15, 23, 42);
             docPdf.text(title, 14, 18);
             docPdf.setFontSize(10);
+            docPdf.setTextColor(100, 116, 139);
             docPdf.text(`Dicetak pada: ${new Date().toLocaleDateString("id-ID")}  |  Jumlah data: ${sortedList.length} transaksi`, 14, 25);
 
-            let startY = 32;
+            const bodyRows = sortedList.map((tx) => [
+                formatTanggal(tx.date),
+                tx.type === "pemasukan" ? "Pemasukan" : "Pengeluaran",
+                getCategoryDisplayLabel(tx),
+                tx.note || "-",
+                `${tx.type === "pemasukan" ? "+" : "-"} ${formatRupiah(tx.amount)}`
+            ]);
+
+            docPdf.autoTable({
+                startY: 32,
+                head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
+                body: bodyRows,
+                styles: { fontSize: 9, cellPadding: 3 },
+                headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: "bold" },
+                didParseCell: (data) => {
+                    if (data.section === "body") {
+                        const rowTx = sortedList[data.row.index];
+                        if (!rowTx) return;
+                        if (rowTx.type === "pemasukan") {
+                            data.cell.styles.fillColor = [236, 253, 245]; // hijau muda lembut
+                            if (data.column.index === 1 || data.column.index === 4) {
+                                data.cell.styles.textColor = [5, 150, 105];
+                                data.cell.styles.fontStyle = "bold";
+                            }
+                        } else {
+                            data.cell.styles.fillColor = [255, 241, 242]; // merah muda lembut
+                            if (data.column.index === 1 || data.column.index === 4) {
+                                data.cell.styles.textColor = [225, 29, 72];
+                                data.cell.styles.fontStyle = "bold";
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Rincian total di bagian bawah tabel
+            let finalY = (docPdf.lastAutoTable?.finalY || 40) + 10;
+            const summaryRows = [];
             if (modeType === "semua") {
-                docPdf.setFontSize(9.5);
-                docPdf.text(`Total Pemasukan: ${formatRupiah(totalIncome)}   |   Total Pengeluaran: ${formatRupiah(totalExpense)}   |   Selisih: ${formatRupiah(totalIncome - totalExpense)}`, 14, 31);
-                startY = 37;
+                summaryRows.push(["Total Pemasukan", formatRupiah(totalIncome)]);
+                summaryRows.push(["Total Pengeluaran", formatRupiah(totalExpense)]);
+                summaryRows.push(["Total Semuanya (Selisih / Saldo)", formatRupiah(netTotal)]);
             } else if (modeType === "pemasukan") {
-                docPdf.setFontSize(9.5);
-                docPdf.text(`Total Pemasukan: ${formatRupiah(totalIncome)}`, 14, 31);
-                startY = 37;
+                summaryRows.push(["Total Pemasukan", formatRupiah(totalIncome)]);
             } else if (modeType === "pengeluaran") {
-                docPdf.setFontSize(9.5);
-                docPdf.text(`Total Pengeluaran: ${formatRupiah(totalExpense)}`, 14, 31);
-                startY = 37;
+                summaryRows.push(["Total Pengeluaran", formatRupiah(totalExpense)]);
             }
 
             docPdf.autoTable({
-                startY,
-                head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
-                body: sortedList.map((tx) => [
-                    formatTanggal(tx.date),
-                    tx.type === "pemasukan" ? "Pemasukan" : "Pengeluaran",
-                    getCategoryDisplayLabel(tx),
-                    tx.note || "-",
-                    `${tx.type === "pemasukan" ? "+" : "-"} ${formatRupiah(tx.amount)}`
-                ])
+                startY: finalY,
+                head: [["Rincian Ringkasan", "Nominal"]],
+                body: summaryRows,
+                tableWidth: 110,
+                margin: { left: 14 },
+                styles: { fontSize: 10, cellPadding: 3.5 },
+                headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" },
+                columnStyles: { 1: { halign: "right", fontStyle: "bold" } },
+                didParseCell: (data) => {
+                    if (data.section === "body") {
+                        const label = summaryRows[data.row.index]?.[0] || "";
+                        if (label.includes("Pemasukan")) {
+                            data.cell.styles.fillColor = [236, 253, 245];
+                            data.cell.styles.textColor = [5, 150, 105];
+                        } else if (label.includes("Pengeluaran")) {
+                            data.cell.styles.fillColor = [255, 241, 242];
+                            data.cell.styles.textColor = [225, 29, 72];
+                        } else if (label.includes("Total Semuanya")) {
+                            data.cell.styles.fillColor = [241, 245, 249];
+                            data.cell.styles.textColor = [15, 23, 42];
+                            data.cell.styles.fontStyle = "bold";
+                        }
+                    }
+                }
             });
+
             docPdf.save(filename);
             showToast("PDF berhasil diunduh!", "success");
         }
