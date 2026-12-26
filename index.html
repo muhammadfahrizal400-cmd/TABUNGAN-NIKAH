@@ -491,12 +491,12 @@
                         <div>
                             <label for="tx-category" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Kategori</label>
                             <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-700">
-                                <option value="Gaji">💼 Gaji</option>
-                                <option value="Tabungan">🏦 Tabungan</option>
-                                <option value="Kebutuhan Rumah">🏠 Kebutuhan Rumah</option>
-                                <option value="Kuliah">🎓 Kuliah</option>
-                                <option value="Motor">🏍️ Motor</option>
-                                <option value="Lainnya">📌 Lainnya</option>
+                                <option value="Gaji">Gaji</option>
+                                <option value="Tabungan">Tabungan</option>
+                                <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+                                <option value="Kuliah">Kuliah</option>
+                                <option value="Motor">Motor</option>
+                                <option value="Lainnya">Lainnya</option>
                             </select>
                         </div>
                         <div id="tx-custom-category-wrap" class="hidden">
@@ -559,9 +559,6 @@
     <script type="module">
         import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-        // ============================================================
-        // KONFIGURASI SUPABASE
-        // ============================================================
         const SUPABASE_URL = "https://yeeskgpimzflhvaetebo.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_bA2IpW0NiXUWYVUl97V7MA_M8gLuihB";
 
@@ -1074,7 +1071,6 @@
 
             renderUnexpectedExpenses(remainingBalance);
 
-            // Perbarui opsi dropdown bulan dari data transaksi + bulan saat ini
             const monthSelect = document.getElementById("month-filter-select");
             if (monthSelect) {
                 const monthsSet = new Set([currentYearMonth]);
@@ -1176,7 +1172,6 @@
             if (!isOther) txCustomCategoryInput.value = "";
         });
 
-        // Auth State Supabase
         if (supabase) {
             const { data } = supabase.auth.onAuthStateChange(async (_event, session) => {
                 if (session?.user) {
@@ -1273,7 +1268,6 @@
             showToast("Akun lokal berhasil dibuat! Silakan masuk.", "success");
         });
 
-        // Modals & Forms - Kebutuhan Biaya Tak Terduga
         document.getElementById("open-unexpected-modal").addEventListener("click", () => {
             inputUnexpectedAmount.value = "";
             inputUnexpectedNote.value = "";
@@ -1450,70 +1444,66 @@
                 `${tx.type === "pemasukan" ? "+" : "-"} ${formatRupiah(tx.amount)}`
             ]);
 
-            docPdf.autoTable({
-                startY: 32,
-                head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
-                body: bodyRows.length ? bodyRows : [["-", "-", "Belum ada data transaksi", "-", "Rp 0"]],
-                styles: { fontSize: 9, cellPadding: 3 },
-                headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: "bold" },
-                didParseCell: (data) => {
-                    if (data.section === "body" && sortedList[data.row.index]) {
-                        const rowTx = sortedList[data.row.index];
-                        if (rowTx.type === "pemasukan") {
-                            data.cell.styles.fillColor = [236, 253, 245];
-                            if (data.column.index === 1 || data.column.index === 4) {
-                                data.cell.styles.textColor = [5, 150, 105];
-                                data.cell.styles.fontStyle = "bold";
-                            }
-                        } else {
-                            data.cell.styles.fillColor = [255, 241, 242];
-                            if (data.column.index === 1 || data.column.index === 4) {
-                                data.cell.styles.textColor = [225, 29, 72];
-                                data.cell.styles.fontStyle = "bold";
-                            }
-                        }
-                    }
-                }
-            });
-
-            // Tabel Ringkasan / Jumlah Total di bagian akhir
-            const finalY = (docPdf.lastAutoTable?.finalY || 40) + 10;
             const summaryRows = [];
             if (modeType === "semua") {
-                summaryRows.push(["Total Uang Masuk (Pemasukan)", formatRupiah(totalIncome)]);
-                summaryRows.push(["Total Uang Keluar (Pengeluaran)", formatRupiah(totalExpense)]);
+                summaryRows.push({ label: "Total Uang Masuk", value: formatRupiah(totalIncome), kind: "income" });
+                summaryRows.push({ label: "Total Uang Keluar", value: formatRupiah(totalExpense), kind: "expense" });
                 if (totalUnexpected > 0) {
-                    summaryRows.push(["Total Biaya Tak Terduga", formatRupiah(totalUnexpected)]);
+                    summaryRows.push({ label: "Total Biaya Tak Terduga", value: formatRupiah(totalUnexpected), kind: "expense" });
                 }
-                summaryRows.push(["Jumlah Keseluruhan (Sisa Saldo)", formatRupiah(netTotal)]);
+                summaryRows.push({ label: "Jumlah Keseluruhan", value: formatRupiah(netTotal), kind: "total" });
             } else if (modeType === "pemasukan") {
-                summaryRows.push(["Total Jumlah Transaksi Masuk", formatRupiah(totalIncome)]);
+                summaryRows.push({ label: "Jumlah Total", value: formatRupiah(totalIncome), kind: "income" });
             } else if (modeType === "pengeluaran") {
-                summaryRows.push(["Total Jumlah Transaksi Keluar", formatRupiah(totalExpense)]);
+                summaryRows.push({ label: "Jumlah Total", value: formatRupiah(totalExpense), kind: "expense" });
             }
 
+            const baseRows = bodyRows.length ? bodyRows : [["-", "-", "Belum ada data transaksi", "-", "Rp 0"]];
+            const totalStartIndex = baseRows.length;
+            const summaryBodyRows = summaryRows.map((row) => [
+                { content: row.label, colSpan: 4, styles: { halign: "right", fontStyle: "bold" } },
+                { content: row.value, styles: { halign: "left", fontStyle: "bold" } }
+            ]);
+
             docPdf.autoTable({
-                startY: finalY,
-                head: [["Rincian Total", "Nominal"]],
-                body: summaryRows,
-                tableWidth: 120,
-                margin: { left: 14 },
-                styles: { fontSize: 10, cellPadding: 3.5 },
-                headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" },
-                columnStyles: { 1: { halign: "right", fontStyle: "bold" } },
+                startY: 32,
+                margin: { left: 14, right: 14 },
+                head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
+                body: [...baseRows, ...summaryBodyRows],
+                styles: { fontSize: 9, cellPadding: 3, lineColor: [226, 232, 240], lineWidth: 0.2 },
+                headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: "bold" },
                 didParseCell: (data) => {
                     if (data.section === "body") {
-                        const label = summaryRows[data.row.index]?.[0] || "";
-                        if (label.includes("Masuk")) {
-                            data.cell.styles.fillColor = [236, 253, 245];
-                            data.cell.styles.textColor = [5, 150, 105];
-                        } else if (label.includes("Keluar") || label.includes("Tak Terduga")) {
-                            data.cell.styles.fillColor = [255, 241, 242];
-                            data.cell.styles.textColor = [225, 29, 72];
-                        } else if (label.includes("Keseluruhan")) {
-                            data.cell.styles.fillColor = [241, 245, 249];
-                            data.cell.styles.textColor = [15, 23, 42];
-                            data.cell.styles.fontStyle = "bold";
+                        if (data.row.index >= totalStartIndex) {
+                            const rowMeta = summaryRows[data.row.index - totalStartIndex];
+                            if (!rowMeta) return;
+                            if (rowMeta.kind === "income") {
+                                data.cell.styles.fillColor = [236, 253, 245];
+                                data.cell.styles.textColor = [5, 150, 105];
+                            } else if (rowMeta.kind === "expense") {
+                                data.cell.styles.fillColor = [255, 241, 242];
+                                data.cell.styles.textColor = [225, 29, 72];
+                            } else {
+                                data.cell.styles.fillColor = [241, 245, 249];
+                                data.cell.styles.textColor = [15, 23, 42];
+                            }
+                            return;
+                        }
+                        const rowTx = sortedList[data.row.index];
+                        if (rowTx) {
+                            if (rowTx.type === "pemasukan") {
+                                data.cell.styles.fillColor = [236, 253, 245];
+                                if (data.column.index === 1 || data.column.index === 4) {
+                                    data.cell.styles.textColor = [5, 150, 105];
+                                    data.cell.styles.fontStyle = "bold";
+                                }
+                            } else {
+                                data.cell.styles.fillColor = [255, 241, 242];
+                                if (data.column.index === 1 || data.column.index === 4) {
+                                    data.cell.styles.textColor = [225, 29, 72];
+                                    data.cell.styles.fontStyle = "bold";
+                                }
+                            }
                         }
                     }
                 }
