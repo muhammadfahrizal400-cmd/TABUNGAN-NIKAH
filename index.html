@@ -132,35 +132,56 @@
     <!-- 2. DASHBOARD TABUNGAN -->
     <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
 
-        <!-- Modal Input Kebutuhan Biaya Tak Terduga -->
+        <!-- Modal Input Kebutuhan Biaya Urgent (Mandiri / Terpisah) -->
         <div id="unexpected-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unexpected-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 id="unexpected-modal-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Input Biaya Tak Terduga
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Input Transaksi Dana Urgent
                     </h3>
-                    <button type="button" id="close-unexpected-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal biaya tak terduga"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <button type="button" id="close-unexpected-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup modal biaya urgent"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
                 <form id="unexpected-form" class="space-y-4">
                     <div>
-                        <label for="input-unexpected-amount" class="block text-sm font-medium text-slate-700 mb-1">Nominal Biaya Tak Terduga (Rp)</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Jenis Transaksi</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="unexpected-type" value="pemasukan" class="peer sr-only">
+                                <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus-circle"></i> Penambahan Uang
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="unexpected-type" value="pengeluaran" class="peer sr-only" checked>
+                                <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-minus-circle"></i> Pengeluaran
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="input-unexpected-amount" class="block text-sm font-medium text-slate-700 mb-1">Nominal (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
                             <input type="text" inputmode="numeric" id="input-unexpected-amount" required class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-slate-800 font-bold" placeholder="Contoh: 250.000">
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-1">Nominal ini akan langsung mengurangi saldo yang ada.</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Transaksi ini berdiri sendiri dan tidak memengaruhi saldo utama.</p>
                     </div>
                     <div>
-                        <label for="input-unexpected-note" class="block text-sm font-medium text-slate-700 mb-1">Keterangan / Kebutuhan</label>
-                        <input type="text" id="input-unexpected-note" required maxlength="80" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm text-slate-800" placeholder="Contoh: Perbaikan motor mendadak, obat, dll.">
+                        <label for="input-unexpected-note" class="block text-sm font-medium text-slate-700 mb-1">Keterangan</label>
+                        <input type="text" id="input-unexpected-note" required maxlength="80" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm text-slate-800" placeholder="Contoh: Tambah dana darurat / Servis motor mendadak">
                     </div>
                     <div>
-                        <label for="input-unexpected-date" class="block text-sm font-medium text-slate-700 mb-1">Tanggal</label>
+                        <label for="input-unexpected-detail" class="block text-sm font-medium text-slate-700 mb-1">Rincian <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" id="input-unexpected-detail" maxlength="120" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm text-slate-800" placeholder="Detail tambahan, toko, atau keperluan spesifik...">
+                    </div>
+                    <div>
+                        <label for="input-unexpected-date" class="block text-sm font-medium text-slate-700 mb-1">Tanggal Transaksi</label>
                         <input type="date" id="input-unexpected-date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm text-slate-800">
                     </div>
                     <div class="flex gap-3 pt-2">
                         <button type="button" id="cancel-unexpected-modal" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition">Batal</button>
-                        <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-amber-500 text-white font-semibold hover:bg-amber-600 transition shadow-sm">Simpan &amp; Kurangi Saldo</button>
+                        <button type="submit" id="save-unexpected-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-amber-500 text-white font-semibold hover:bg-amber-600 transition shadow-sm">Simpan</button>
                     </div>
                 </form>
             </div>
@@ -316,7 +337,7 @@
                         <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
                     </div>
                     <p id="summary-balance" class="text-2xl sm:text-3xl font-bold text-slate-800 relative">Rp 0</p>
-                    <p class="text-xs text-slate-400 mt-1 relative">Pemasukan - Pengeluaran - Biaya Tak Terduga</p>
+                    <p class="text-xs text-slate-400 mt-1 relative">Pemasukan - Pengeluaran (terpisah dari Dana Urgent)</p>
                 </div>
 
                 <button type="button" id="card-income" class="text-left bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-teal-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between group">
@@ -338,8 +359,8 @@
                 </button>
             </section>
 
-            <!-- KEBUTUHAN BIAYA TAK TERDUGA -->
-            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-100 relative overflow-hidden">
+            <!-- KEBUTUHAN BIAYA URGENT (MANDIRI / TERPISAH DARI SALDO UTAMA) -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-200/80 relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-50 pointer-events-none"></div>
                 <div class="relative">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -348,32 +369,58 @@
                                 <i class="fa-solid fa-triangle-exclamation text-lg"></i>
                             </div>
                             <div>
-                                <h2 class="text-base font-bold text-slate-800">Kebutuhan Biaya Tak Terduga</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Setiap biaya tak terduga yang diinput akan langsung mengurangi saldo yang ada.</p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 class="text-base font-bold text-slate-800">Kebutuhan Biaya Urgent</h2>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[10px] uppercase tracking-wide">Pos Mandiri</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">Berdiri sendiri dan terpisah dari jumlah total uang, saldo awal, maupun saldo akhir semua transaksi.</p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                            <button type="button" id="btn-export-unexpected-pdf" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm" title="Unduh Laporan Biaya Tak Terduga (PDF)">
+                            <button type="button" id="btn-export-unexpected-pdf" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm" title="Unduh Laporan Biaya Urgent (PDF)">
                                 <i class="fa-solid fa-file-pdf"></i> <span>Unduh PDF</span>
                             </button>
-                            <button type="button" id="open-unexpected-modal" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center gap-2 transition shadow-sm active:scale-95">
-                                <i class="fa-solid fa-plus"></i> Input Biaya Tak Terduga
+                            <button type="button" id="open-unexpected-add-btn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+                                <i class="fa-solid fa-plus"></i> Tambah Uang
+                            </button>
+                            <button type="button" id="open-unexpected-modal" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+                                <i class="fa-solid fa-minus"></i> Input Pengeluaran
                             </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
-                            <span class="text-[11px] font-semibold text-amber-700 uppercase tracking-wide">Total Biaya Tak Terduga</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                        <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+                            <span class="text-[11px] font-semibold text-teal-700 uppercase tracking-wide">Jumlah Uang (Dana Urgent)</span>
+                            <p id="unexpected-income-text" class="text-xl font-bold text-teal-700 mt-0.5">Rp 0</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                            <span class="text-[11px] font-semibold text-rose-700 uppercase tracking-wide">Total Pengeluaran Urgent</span>
                             <p id="unexpected-total-text" class="text-xl font-bold text-rose-600 mt-0.5">Rp 0</p>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Sisa Saldo Setelah Biaya Tak Terduga</span>
-                            <p id="unexpected-remaining-balance" class="text-xl font-bold text-emerald-700 mt-0.5">Rp 0</p>
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+                            <span class="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">Sisa Uang Urgent</span>
+                            <p id="unexpected-remaining-balance" class="text-xl font-bold text-slate-800 mt-0.5">Rp 0</p>
                         </div>
                     </div>
 
-                    <div id="unexpected-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    <div class="border border-slate-200/80 rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-2.5 px-3.5">Tanggal</th>
+                                        <th class="py-2.5 px-3.5">Jenis</th>
+                                        <th class="py-2.5 px-3.5">Keterangan</th>
+                                        <th class="py-2.5 px-3.5">Rincian</th>
+                                        <th class="py-2.5 px-3.5 text-right">Nominal</th>
+                                        <th class="py-2.5 px-3.5 text-center w-14">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="unexpected-list" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -642,6 +689,7 @@
         const unexpectedForm = document.getElementById("unexpected-form");
         const inputUnexpectedAmount = document.getElementById("input-unexpected-amount");
         const inputUnexpectedNote = document.getElementById("input-unexpected-note");
+        const inputUnexpectedDetail = document.getElementById("input-unexpected-detail");
         const inputUnexpectedDate = document.getElementById("input-unexpected-date");
 
         const deleteModal = document.getElementById("delete-modal");
@@ -916,45 +964,57 @@
             return map[base] || map.Lainnya;
         }
 
-        function getUnexpectedTotal() {
+        function getUnexpectedSummary() {
             const list = Array.isArray(specialGoals.unexpectedExpenses) ? specialGoals.unexpectedExpenses : [];
-            return list.reduce((sum, item) => sum + Math.max(0, Number(item.amount) || 0), 0);
+            let totalIn = 0, totalOut = 0;
+            list.forEach((item) => {
+                const amt = Math.max(0, Number(item.amount) || 0);
+                if (item.type === "pemasukan") totalIn += amt;
+                else totalOut += amt;
+            });
+            return { totalIn, totalOut, remaining: totalIn - totalOut };
         }
 
-        function renderUnexpectedExpenses(remainingBalance) {
+        function renderUnexpectedExpenses() {
             const list = Array.isArray(specialGoals.unexpectedExpenses) ? specialGoals.unexpectedExpenses : [];
-            const totalUnexpected = getUnexpectedTotal();
-            document.getElementById("unexpected-total-text").textContent = formatRupiah(totalUnexpected);
-            document.getElementById("unexpected-remaining-balance").textContent = formatRupiah(remainingBalance);
+            const { totalIn, totalOut, remaining } = getUnexpectedSummary();
+            document.getElementById("unexpected-income-text").textContent = formatRupiah(totalIn);
+            document.getElementById("unexpected-total-text").textContent = formatRupiah(totalOut);
+            document.getElementById("unexpected-remaining-balance").textContent = formatRupiah(remaining);
 
             const listEl = document.getElementById("unexpected-list");
             if (!list.length) {
-                listEl.innerHTML = '<p class="text-xs text-slate-400 italic py-2 text-center bg-slate-50/60 rounded-xl border border-dashed border-slate-200">Belum ada biaya tak terduga yang dicatat.</p>';
+                listEl.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400 italic">Belum ada transaksi dana urgent yang dicatat. Klik <strong>Tambah Uang</strong> atau <strong>Input Pengeluaran</strong>.</td></tr>';
                 return;
             }
 
             const sorted = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-            listEl.innerHTML = sorted.map((item) => `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-amber-100 bg-amber-50/30 hover:bg-amber-50/70 transition">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.note || "Biaya tak terduga")}</p>
-                        <p class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${formatTanggal(item.date)}</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs font-bold text-rose-600">- ${formatRupiah(item.amount)}</span>
-                        <button type="button" data-del-unexp-id="${escapeHtml(item.id)}" title="Hapus biaya tak terduga" class="btn-del-unexpected w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join("");
+            listEl.innerHTML = sorted.map((item) => {
+                const isIn = item.type === "pemasukan";
+                return `
+                    <tr class="hover:bg-amber-50/40 transition">
+                        <td class="py-2.5 px-3.5 text-slate-500 whitespace-nowrap">${formatTanggal(item.date)}</td>
+                        <td class="py-2.5 px-3.5 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isIn ? "bg-teal-100 text-teal-700" : "bg-rose-100 text-rose-700"}">${isIn ? "Masuk" : "Keluar"}</span>
+                        </td>
+                        <td class="py-2.5 px-3.5 font-semibold text-slate-800">${escapeHtml(item.note || "-")}</td>
+                        <td class="py-2.5 px-3.5 text-slate-500">${escapeHtml(item.detail || "-")}</td>
+                        <td class="py-2.5 px-3.5 text-right font-bold whitespace-nowrap ${isIn ? "text-teal-600" : "text-rose-600"}">${isIn ? "+" : "-"} ${formatRupiah(item.amount)}</td>
+                        <td class="py-2.5 px-3.5 text-center">
+                            <button type="button" data-del-unexp-id="${escapeHtml(item.id)}" title="Hapus transaksi urgent" class="btn-del-unexpected w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
 
             listEl.querySelectorAll(".btn-del-unexpected").forEach((btn) => btn.addEventListener("click", async () => {
                 const delId = btn.getAttribute("data-del-unexp-id");
                 specialGoals.unexpectedExpenses = (specialGoals.unexpectedExpenses || []).filter((i) => i.id !== delId);
                 await persistSpecialGoals();
                 renderUI();
-                showToast("Biaya tak terduga dihapus & saldo dikembalikan.", "success");
+                showToast("Transaksi dana urgent dihapus.", "success");
             }));
         }
 
@@ -1070,14 +1130,13 @@
                 else { totalExpenseAll += amt; if (isThisMonth) monthExpense += amt; }
             });
 
-            const totalUnexpected = getUnexpectedTotal();
-            const remainingBalance = totalIncomeAll - totalExpenseAll - totalUnexpected;
+            const remainingBalance = totalIncomeAll - totalExpenseAll;
 
             summaryBalance.textContent = formatRupiah(remainingBalance);
             summaryIncome.textContent = formatRupiah(monthIncome);
             summaryExpense.textContent = formatRupiah(monthExpense);
 
-            renderUnexpectedExpenses(remainingBalance);
+            renderUnexpectedExpenses();
 
             // Perbarui opsi dropdown bulan dari data transaksi + bulan saat ini
             const monthSelect = document.getElementById("month-filter-select");
@@ -1278,34 +1337,43 @@
             showToast("Akun lokal berhasil dibuat! Silakan masuk.", "success");
         });
 
-        // Modals & Forms - Kebutuhan Biaya Tak Terduga
-        document.getElementById("open-unexpected-modal").addEventListener("click", () => {
+        // Modals & Forms - Kebutuhan Biaya Urgent (Mandiri)
+        function openUnexpectedModalWithType(defaultType) {
+            const radio = unexpectedForm.querySelector(`input[name="unexpected-type"][value="${defaultType}"]`);
+            if (radio) radio.checked = true;
             inputUnexpectedAmount.value = "";
             inputUnexpectedNote.value = "";
+            if (inputUnexpectedDetail) inputUnexpectedDetail.value = "";
             inputUnexpectedDate.value = todayDateStr;
             showModal(unexpectedModal);
-        });
+        }
+        document.getElementById("open-unexpected-add-btn")?.addEventListener("click", () => openUnexpectedModalWithType("pemasukan"));
+        document.getElementById("open-unexpected-modal")?.addEventListener("click", () => openUnexpectedModalWithType("pengeluaran"));
         document.getElementById("close-unexpected-modal").addEventListener("click", () => hideModal(unexpectedModal));
         document.getElementById("cancel-unexpected-modal").addEventListener("click", () => hideModal(unexpectedModal));
         unexpectedForm.addEventListener("submit", async (e) => {
             e.preventDefault();
+            const type = unexpectedForm.querySelector('input[name="unexpected-type"]:checked')?.value || "pengeluaran";
             const amount = parseRupiah(inputUnexpectedAmount.value);
             const note = inputUnexpectedNote.value.trim();
+            const detail = inputUnexpectedDetail ? inputUnexpectedDetail.value.trim() : "";
             const date = inputUnexpectedDate.value;
-            if (amount <= 0) { showToast("Masukkan nominal biaya tak terduga yang valid.", "error"); return; }
-            if (!note) { showToast("Isi keterangan biaya tak terduga.", "error"); return; }
+            if (amount <= 0) { showToast("Masukkan nominal yang valid.", "error"); return; }
+            if (!note) { showToast("Isi keterangan transaksi dana urgent.", "error"); return; }
             if (!Array.isArray(specialGoals.unexpectedExpenses)) specialGoals.unexpectedExpenses = [];
             specialGoals.unexpectedExpenses.push({
                 id: `unexp-${Date.now()}`,
+                type,
                 amount,
                 note,
+                detail,
                 date,
                 createdAt: Date.now()
             });
             await persistSpecialGoals();
             renderUI();
             hideModal(unexpectedModal);
-            showToast("Biaya tak terduga dicatat & saldo dikurangi!", "success");
+            showToast(type === "pemasukan" ? "Penambahan uang urgent berhasil dicatat!" : "Pengeluaran urgent berhasil dicatat!", "success");
         });
 
         document.querySelectorAll(".special-goal-btn").forEach((btn) => btn.addEventListener("click", () => {
@@ -1437,8 +1505,7 @@
 
             const totalIncome = sortedList.filter((tx) => tx.type === "pemasukan").reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
             const totalExpense = sortedList.filter((tx) => tx.type === "pengeluaran").reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-            const totalUnexpected = modeType === "semua" ? getUnexpectedTotal() : 0;
-            const netTotal = totalIncome - totalExpense - totalUnexpected;
+            const netTotal = totalIncome - totalExpense;
 
             docPdf.setFontSize(16);
             docPdf.setTextColor(15, 23, 42);
@@ -1468,13 +1535,7 @@
                     value: formatRupiah(totalExpense),
                     kind: "expense"
                 });
-                if (totalUnexpected > 0) {
-                    summaryRows.push({
-                        label: "Total Biaya Tak Terduga",
-                        value: formatRupiah(totalUnexpected),
-                        kind: "expense"
-                    });
-                }
+
                 summaryRows.push({
                     label: "Jumlah Keseluruhan",
                     value: formatRupiah(netTotal),
@@ -1602,41 +1663,38 @@
             if (!window.jspdf?.jsPDF) { showToast("Library PDF belum siap.", "error"); return; }
             const list = Array.isArray(specialGoals.unexpectedExpenses) ? specialGoals.unexpectedExpenses : [];
             const sorted = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-            const totalUnexpected = getUnexpectedTotal();
-
-            let totalIncomeAll = 0, totalExpenseAll = 0;
-            transactions.forEach((tx) => {
-                const amt = Math.max(0, Number(tx.amount) || 0);
-                if (tx.type === "pemasukan") totalIncomeAll += amt;
-                else totalExpenseAll += amt;
-            });
-            const remainingBalance = totalIncomeAll - totalExpenseAll - totalUnexpected;
+            const { totalIn, totalOut, remaining } = getUnexpectedSummary();
 
             const { jsPDF } = window.jspdf;
             const docPdf = new jsPDF();
             docPdf.setFontSize(16);
             docPdf.setTextColor(15, 23, 42);
-            docPdf.text("Laporan Kebutuhan Biaya Tak Terduga (Urgent)", 14, 18);
+            docPdf.text("Laporan Kebutuhan Biaya Urgent (Pos Mandiri)", 14, 18);
             docPdf.setFontSize(10);
             docPdf.setTextColor(100, 116, 139);
-            docPdf.text(`Pemilik: ${currentUser.displayName || "Pengguna"}  |  Dicetak pada: ${new Date().toLocaleDateString("id-ID")}  |  Jumlah data: ${sorted.length} item`, 14, 25);
+            docPdf.text(`Pemilik: ${currentUser.displayName || "Pengguna"}  |  Dicetak pada: ${new Date().toLocaleDateString("id-ID")}  |  Jumlah data: ${sorted.length} transaksi`, 14, 25);
 
             const bodyRows = sorted.length
-                ? sorted.map((item, idx) => [
-                    String(idx + 1),
-                    formatTanggal(item.date),
-                    item.note || "Biaya tak terduga",
-                    `- ${formatRupiah(item.amount)}`
-                ])
-                : [["-", "-", "Belum ada biaya tak terduga yang dicatat", "Rp 0"]];
+                ? sorted.map((item) => {
+                    const isIn = item.type === "pemasukan";
+                    return [
+                        formatTanggal(item.date),
+                        isIn ? "Masuk" : "Keluar",
+                        item.note || "-",
+                        item.detail || "-",
+                        `${isIn ? "+" : "-"} ${formatRupiah(item.amount)}`
+                    ];
+                })
+                : [["-", "-", "Belum ada transaksi dana urgent", "-", "Rp 0"]];
 
             const totalStartIndex = bodyRows.length;
             const summaryRows = [
-                { label: "Total Biaya Tak Terduga", value: `- ${formatRupiah(totalUnexpected)}`, kind: "expense" },
-                { label: "Sisa Saldo Setelah Biaya Tak Terduga", value: formatRupiah(remainingBalance), kind: "total" }
+                { label: "Jumlah Uang (Dana Urgent)", value: formatRupiah(totalIn), kind: "income" },
+                { label: "Total Pengeluaran Urgent", value: formatRupiah(totalOut), kind: "expense" },
+                { label: "Sisa Uang Urgent", value: formatRupiah(remaining), kind: "total" }
             ];
             const summaryBodyRows = summaryRows.map((row) => [
-                { content: row.label, colSpan: 3, styles: { halign: "right", fontStyle: "bold" } },
+                { content: row.label, colSpan: 4, styles: { halign: "right", fontStyle: "bold" } },
                 { content: row.value, styles: { halign: "left", fontStyle: "bold" } }
             ]);
 
@@ -1644,32 +1702,41 @@
                 startY: 32,
                 margin: { left: 14, right: 14 },
                 tableWidth: "auto",
-                head: [["No", "Tanggal", "Keterangan / Kebutuhan", "Nominal"]],
+                head: [["Tanggal", "Jenis", "Keterangan", "Rincian", "Nominal"]],
                 body: [...bodyRows, ...summaryBodyRows],
-                styles: { fontSize: 9.5, cellPadding: 3.5, lineColor: [226, 232, 240], lineWidth: 0.2 },
+                styles: { fontSize: 9, cellPadding: 3.5, lineColor: [226, 232, 240], lineWidth: 0.2 },
                 headStyles: { fillColor: [217, 119, 6], textColor: 255, fontStyle: "bold" },
-                columnStyles: {
-                    0: { halign: "center", cellWidth: 12 },
-                    1: { cellWidth: 32 },
-                    3: { fontStyle: "bold", textColor: [225, 29, 72] }
-                },
                 didParseCell: (data) => {
-                    if (data.section === "body" && data.row.index >= totalStartIndex) {
-                        const rowMeta = summaryRows[data.row.index - totalStartIndex];
-                        if (!rowMeta) return;
-                        if (rowMeta.kind === "expense") {
-                            data.cell.styles.fillColor = [255, 241, 242];
-                            data.cell.styles.textColor = [225, 29, 72];
-                        } else {
-                            data.cell.styles.fillColor = [236, 253, 245];
-                            data.cell.styles.textColor = [5, 150, 105];
+                    if (data.section === "body") {
+                        if (data.row.index >= totalStartIndex) {
+                            const rowMeta = summaryRows[data.row.index - totalStartIndex];
+                            if (!rowMeta) return;
+                            if (rowMeta.kind === "income") {
+                                data.cell.styles.fillColor = [236, 253, 245];
+                                data.cell.styles.textColor = [5, 150, 105];
+                            } else if (rowMeta.kind === "expense") {
+                                data.cell.styles.fillColor = [255, 241, 242];
+                                data.cell.styles.textColor = [225, 29, 72];
+                            } else {
+                                data.cell.styles.fillColor = [255, 251, 235];
+                                data.cell.styles.textColor = [15, 23, 42];
+                            }
+                            return;
+                        }
+                        const rowItem = sorted[data.row.index];
+                        if (rowItem) {
+                            const isIn = rowItem.type === "pemasukan";
+                            if (data.column.index === 1 || data.column.index === 4) {
+                                data.cell.styles.textColor = isIn ? [5, 150, 105] : [225, 29, 72];
+                                data.cell.styles.fontStyle = "bold";
+                            }
                         }
                     }
                 }
             });
 
-            docPdf.save(`Laporan-Biaya-Tak-Terduga-${currentYearMonth}.pdf`);
-            showToast("Laporan Biaya Tak Terduga (PDF) berhasil diunduh!", "success");
+            docPdf.save(`Laporan-Biaya-Urgent-${currentYearMonth}.pdf`);
+            showToast("Laporan Biaya Urgent (PDF) berhasil diunduh!", "success");
         }
 
         document.getElementById("btn-export-unexpected-pdf")?.addEventListener("click", exportUnexpectedPdf);
