@@ -352,9 +352,14 @@
                                 <p class="text-xs text-slate-500 mt-0.5">Setiap biaya tak terduga yang diinput akan langsung mengurangi saldo yang ada.</p>
                             </div>
                         </div>
-                        <button type="button" id="open-unexpected-modal" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center gap-2 transition shadow-sm active:scale-95">
-                            <i class="fa-solid fa-plus"></i> Input Biaya Tak Terduga
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                            <button type="button" id="btn-export-unexpected-pdf" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm" title="Unduh Laporan Biaya Tak Terduga (PDF)">
+                                <i class="fa-solid fa-file-pdf"></i> <span>Unduh PDF</span>
+                            </button>
+                            <button type="button" id="open-unexpected-modal" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center gap-2 transition shadow-sm active:scale-95">
+                                <i class="fa-solid fa-plus"></i> Input Biaya Tak Terduga
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -491,12 +496,12 @@
                         <div>
                             <label for="tx-category" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Kategori</label>
                             <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium text-slate-700">
-                                <option value="Gaji">Gaji</option>
-                                <option value="Tabungan">Tabungan</option>
-                                <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
-                                <option value="Kuliah">Kuliah</option>
-                                <option value="Motor">Motor</option>
-                                <option value="Lainnya">Lainnya</option>
+                                <option value="Gaji">💼 Gaji</option>
+                                <option value="Tabungan">🏦 Tabungan</option>
+                                <option value="Kebutuhan Rumah">🏠 Kebutuhan Rumah</option>
+                                <option value="Kuliah">🎓 Kuliah</option>
+                                <option value="Motor">🏍️ Motor</option>
+                                <option value="Lainnya">📌 Lainnya</option>
                             </select>
                         </div>
                         <div id="tx-custom-category-wrap" class="hidden">
@@ -559,6 +564,9 @@
     <script type="module">
         import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+        // ============================================================
+        // KONFIGURASI SUPABASE
+        // ============================================================
         const SUPABASE_URL = "https://yeeskgpimzflhvaetebo.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_bA2IpW0NiXUWYVUl97V7MA_M8gLuihB";
 
@@ -1071,6 +1079,7 @@
 
             renderUnexpectedExpenses(remainingBalance);
 
+            // Perbarui opsi dropdown bulan dari data transaksi + bulan saat ini
             const monthSelect = document.getElementById("month-filter-select");
             if (monthSelect) {
                 const monthsSet = new Set([currentYearMonth]);
@@ -1172,6 +1181,7 @@
             if (!isOther) txCustomCategoryInput.value = "";
         });
 
+        // Auth State Supabase
         if (supabase) {
             const { data } = supabase.auth.onAuthStateChange(async (_event, session) => {
                 if (session?.user) {
@@ -1268,6 +1278,7 @@
             showToast("Akun lokal berhasil dibuat! Silakan masuk.", "success");
         });
 
+        // Modals & Forms - Kebutuhan Biaya Tak Terduga
         document.getElementById("open-unexpected-modal").addEventListener("click", () => {
             inputUnexpectedAmount.value = "";
             inputUnexpectedNote.value = "";
@@ -1444,18 +1455,43 @@
                 `${tx.type === "pemasukan" ? "+" : "-"} ${formatRupiah(tx.amount)}`
             ]);
 
+            // Keterangan jumlah total langsung menyatu di bagian bawah tabel (tanpa sub-judul)
             const summaryRows = [];
             if (modeType === "semua") {
-                summaryRows.push({ label: "Total Uang Masuk", value: formatRupiah(totalIncome), kind: "income" });
-                summaryRows.push({ label: "Total Uang Keluar", value: formatRupiah(totalExpense), kind: "expense" });
+                summaryRows.push({
+                    label: "Total Uang Masuk",
+                    value: formatRupiah(totalIncome),
+                    kind: "income"
+                });
+                summaryRows.push({
+                    label: "Total Uang Keluar",
+                    value: formatRupiah(totalExpense),
+                    kind: "expense"
+                });
                 if (totalUnexpected > 0) {
-                    summaryRows.push({ label: "Total Biaya Tak Terduga", value: formatRupiah(totalUnexpected), kind: "expense" });
+                    summaryRows.push({
+                        label: "Total Biaya Tak Terduga",
+                        value: formatRupiah(totalUnexpected),
+                        kind: "expense"
+                    });
                 }
-                summaryRows.push({ label: "Jumlah Keseluruhan", value: formatRupiah(netTotal), kind: "total" });
+                summaryRows.push({
+                    label: "Jumlah Keseluruhan",
+                    value: formatRupiah(netTotal),
+                    kind: "total"
+                });
             } else if (modeType === "pemasukan") {
-                summaryRows.push({ label: "Jumlah Total", value: formatRupiah(totalIncome), kind: "income" });
+                summaryRows.push({
+                    label: "Jumlah Total",
+                    value: formatRupiah(totalIncome),
+                    kind: "income"
+                });
             } else if (modeType === "pengeluaran") {
-                summaryRows.push({ label: "Jumlah Total", value: formatRupiah(totalExpense), kind: "expense" });
+                summaryRows.push({
+                    label: "Jumlah Total",
+                    value: formatRupiah(totalExpense),
+                    kind: "expense"
+                });
             }
 
             const baseRows = bodyRows.length ? bodyRows : [["-", "-", "Belum ada data transaksi", "-", "Rp 0"]];
@@ -1468,6 +1504,7 @@
             docPdf.autoTable({
                 startY: 32,
                 margin: { left: 14, right: 14 },
+                tableWidth: "auto",
                 head: [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]],
                 body: [...baseRows, ...summaryBodyRows],
                 styles: { fontSize: 9, cellPadding: 3, lineColor: [226, 232, 240], lineWidth: 0.2 },
@@ -1536,6 +1573,8 @@
 
             docPdf.autoTable({
                 startY: 34,
+                margin: { left: 14, right: 14 },
+                tableWidth: "auto",
                 head: [["Keterangan", "Nilai"]],
                 body: [
                     ["Nama Pos Tabungan", isNikah ? "Tabungan Nikah" : "Tabungan Emas"],
@@ -1558,6 +1597,82 @@
             docPdf.save(`Laporan-Tabungan-${isNikah ? "Nikah" : "Emas"}-${currentYearMonth}.pdf`);
             showToast(`Laporan Tabungan ${isNikah ? "Nikah" : "Emas"} berhasil diunduh!`, "success");
         }
+
+        function exportUnexpectedPdf() {
+            if (!window.jspdf?.jsPDF) { showToast("Library PDF belum siap.", "error"); return; }
+            const list = Array.isArray(specialGoals.unexpectedExpenses) ? specialGoals.unexpectedExpenses : [];
+            const sorted = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+            const totalUnexpected = getUnexpectedTotal();
+
+            let totalIncomeAll = 0, totalExpenseAll = 0;
+            transactions.forEach((tx) => {
+                const amt = Math.max(0, Number(tx.amount) || 0);
+                if (tx.type === "pemasukan") totalIncomeAll += amt;
+                else totalExpenseAll += amt;
+            });
+            const remainingBalance = totalIncomeAll - totalExpenseAll - totalUnexpected;
+
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF();
+            docPdf.setFontSize(16);
+            docPdf.setTextColor(15, 23, 42);
+            docPdf.text("Laporan Kebutuhan Biaya Tak Terduga (Urgent)", 14, 18);
+            docPdf.setFontSize(10);
+            docPdf.setTextColor(100, 116, 139);
+            docPdf.text(`Pemilik: ${currentUser.displayName || "Pengguna"}  |  Dicetak pada: ${new Date().toLocaleDateString("id-ID")}  |  Jumlah data: ${sorted.length} item`, 14, 25);
+
+            const bodyRows = sorted.length
+                ? sorted.map((item, idx) => [
+                    String(idx + 1),
+                    formatTanggal(item.date),
+                    item.note || "Biaya tak terduga",
+                    `- ${formatRupiah(item.amount)}`
+                ])
+                : [["-", "-", "Belum ada biaya tak terduga yang dicatat", "Rp 0"]];
+
+            const totalStartIndex = bodyRows.length;
+            const summaryRows = [
+                { label: "Total Biaya Tak Terduga", value: `- ${formatRupiah(totalUnexpected)}`, kind: "expense" },
+                { label: "Sisa Saldo Setelah Biaya Tak Terduga", value: formatRupiah(remainingBalance), kind: "total" }
+            ];
+            const summaryBodyRows = summaryRows.map((row) => [
+                { content: row.label, colSpan: 3, styles: { halign: "right", fontStyle: "bold" } },
+                { content: row.value, styles: { halign: "left", fontStyle: "bold" } }
+            ]);
+
+            docPdf.autoTable({
+                startY: 32,
+                margin: { left: 14, right: 14 },
+                tableWidth: "auto",
+                head: [["No", "Tanggal", "Keterangan / Kebutuhan", "Nominal"]],
+                body: [...bodyRows, ...summaryBodyRows],
+                styles: { fontSize: 9.5, cellPadding: 3.5, lineColor: [226, 232, 240], lineWidth: 0.2 },
+                headStyles: { fillColor: [217, 119, 6], textColor: 255, fontStyle: "bold" },
+                columnStyles: {
+                    0: { halign: "center", cellWidth: 12 },
+                    1: { cellWidth: 32 },
+                    3: { fontStyle: "bold", textColor: [225, 29, 72] }
+                },
+                didParseCell: (data) => {
+                    if (data.section === "body" && data.row.index >= totalStartIndex) {
+                        const rowMeta = summaryRows[data.row.index - totalStartIndex];
+                        if (!rowMeta) return;
+                        if (rowMeta.kind === "expense") {
+                            data.cell.styles.fillColor = [255, 241, 242];
+                            data.cell.styles.textColor = [225, 29, 72];
+                        } else {
+                            data.cell.styles.fillColor = [236, 253, 245];
+                            data.cell.styles.textColor = [5, 150, 105];
+                        }
+                    }
+                }
+            });
+
+            docPdf.save(`Laporan-Biaya-Tak-Terduga-${currentYearMonth}.pdf`);
+            showToast("Laporan Biaya Tak Terduga (PDF) berhasil diunduh!", "success");
+        }
+
+        document.getElementById("btn-export-unexpected-pdf")?.addEventListener("click", exportUnexpectedPdf);
 
         document.getElementById("month-filter-select")?.addEventListener("change", (e) => {
             selectedMonthFilter = e.target.value;
