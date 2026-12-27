@@ -401,6 +401,55 @@
                 </div>
             </section>
 
+            <!-- PROGRAM TABUNGAN HARIAN, BULANAN, DAN TAHUNAN -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-emerald-100 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-emerald-50 pointer-events-none"></div>
+                <div class="relative">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <i class="fa-solid fa-bullseye text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-800 uppercase tracking-wide">Program Tabungan Harian, Bulanan, dan Tahunan</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Masukkan target tabungan yang ingin dicapai untuk melihat saran nominal &amp; estimasi waktu tercapai.</p>
+                            </div>
+                        </div>
+                        <div class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="tablist">
+                            <button type="button" data-plan-tab="harian" class="plan-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm">Harian</button>
+                            <button type="button" data-plan-tab="bulanan" class="plan-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Bulanan</button>
+                            <button type="button" data-plan-tab="tahunan" class="plan-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Tahunan</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="md:col-span-5">
+                            <label for="plan-target-input" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Target Tabungan (Rp)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="plan-target-input" value="1.000.000" placeholder="Contoh: 1.000.000" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-slate-800">
+                            </div>
+                        </div>
+                        <div class="md:col-span-5">
+                            <label for="plan-custom-nominal" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Nominal Setoran Pilihan (Opsional)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="plan-custom-nominal" placeholder="Atau pilih saran di bawah" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-slate-800">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="button" id="plan-calc-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-calculator"></i> Hitung
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="plan-custom-result" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="plan-suggestions-grid"></div>
+                </div>
+            </section>
+
             <!-- KEBUTUHAN BIAYA URGENT (MANDIRI / TERPISAH DARI SALDO UTAMA) -->
             <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-200/80 relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-50 pointer-events-none"></div>
@@ -691,6 +740,7 @@
         let monthlyTarget = 2000000;
         let currentFilter = "semua";
         let financeTrafficChartInstance = null;
+        let savingsProgramManagerInstance = null;
         let selectedMonthFilter = currentYearMonth;
         let activeDetailType = "pemasukan";
         let pendingDeleteId = null;
@@ -1376,6 +1426,207 @@
             }
         }
 
+        // ============================================================
+        // CLASS: PROGRAM TABUNGAN HARIAN, BULANAN, DAN TAHUNAN
+        // ============================================================
+        class ProgramTabunganBase {
+            constructor({ key, label, unitLabel, options, defaultTarget }) {
+                this.key = key;
+                this.label = label;
+                this.unitLabel = unitLabel;
+                this.options = options;
+                this.defaultTarget = defaultTarget;
+            }
+
+            calculate(target, nominal) {
+                const t = Math.max(0, Number(target) || 0);
+                const n = Math.max(0, Number(nominal) || 0);
+                if (t <= 0 || n <= 0) return null;
+                const count = Math.ceil(t / n);
+                const totalCollected = count * n;
+                const surplus = Math.max(0, totalCollected - t);
+                return {
+                    nominal: n,
+                    count,
+                    totalCollected,
+                    surplus,
+                    durationText: this.formatDuration(count)
+                };
+            }
+
+            formatDuration(count) {
+                return `${count} ${this.unitLabel}`;
+            }
+
+            getSuggestions(target) {
+                return this.options.map((nom) => this.calculate(target, nom)).filter(Boolean);
+            }
+        }
+
+        class ProgramTabunganHarian extends ProgramTabunganBase {
+            constructor() {
+                super({
+                    key: "harian",
+                    label: "Program Tabungan Harian",
+                    unitLabel: "hari",
+                    options: [5000, 10000, 20000, 30000, 50000],
+                    defaultTarget: 1000000
+                });
+            }
+
+            formatDuration(days) {
+                if (days < 30) return `${days} hari`;
+                const months = Math.floor(days / 30);
+                const remDays = days % 30;
+                return remDays > 0 ? `${days} hari (~${months} bln ${remDays} hr)` : `${days} hari (~${months} bln)`;
+            }
+        }
+
+        class ProgramTabunganBulanan extends ProgramTabunganBase {
+            constructor() {
+                super({
+                    key: "bulanan",
+                    label: "Program Tabungan Bulanan",
+                    unitLabel: "bulan",
+                    options: [100000, 250000, 500000, 750000, 1000000],
+                    defaultTarget: 12000000
+                });
+            }
+
+            formatDuration(months) {
+                if (months < 12) return `${months} bulan`;
+                const years = Math.floor(months / 12);
+                const remMonths = months % 12;
+                return remMonths > 0 ? `${months} bulan (${years} thn ${remMonths} bln)` : `${months} bulan (${years} thn)`;
+            }
+        }
+
+        class ProgramTabunganTahunan extends ProgramTabunganBase {
+            constructor() {
+                super({
+                    key: "tahunan",
+                    label: "Program Tabungan Tahunan",
+                    unitLabel: "tahun",
+                    options: [1000000, 2500000, 5000000, 7500000, 10000000],
+                    defaultTarget: 50000000
+                });
+            }
+
+            formatDuration(years) {
+                return `${years} tahun`;
+            }
+        }
+
+        class SavingsProgramManager {
+            constructor() {
+                this.programs = {
+                    harian: new ProgramTabunganHarian(),
+                    bulanan: new ProgramTabunganBulanan(),
+                    tahunan: new ProgramTabunganTahunan()
+                };
+                this.activeKey = "harian";
+                this.targetInput = document.getElementById("plan-target-input");
+                this.customInput = document.getElementById("plan-custom-nominal");
+                this.calcBtn = document.getElementById("plan-calc-btn");
+                this.gridEl = document.getElementById("plan-suggestions-grid");
+                this.customResultEl = document.getElementById("plan-custom-result");
+                this.bindEvents();
+                this.render();
+            }
+
+            bindEvents() {
+                document.querySelectorAll(".plan-tab-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        this.activeKey = btn.getAttribute("data-plan-tab") || "harian";
+                        document.querySelectorAll(".plan-tab-btn").forEach((b) => {
+                            const isActive = b.getAttribute("data-plan-tab") === this.activeKey;
+                            b.className = isActive
+                                ? "plan-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm"
+                                : "plan-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700";
+                        });
+                        if (this.targetInput) {
+                            this.targetInput.value = formatInputRupiah(this.programs[this.activeKey].defaultTarget);
+                        }
+                        if (this.customInput) this.customInput.value = "";
+                        this.render();
+                    });
+                });
+
+                this.targetInput?.addEventListener("input", (e) => {
+                    e.target.value = formatInputRupiah(e.target.value);
+                    this.render();
+                });
+
+                this.customInput?.addEventListener("input", (e) => {
+                    e.target.value = formatInputRupiah(e.target.value);
+                    this.render();
+                });
+
+                this.calcBtn?.addEventListener("click", () => this.render());
+            }
+
+            render() {
+                if (!this.gridEl) return;
+                const program = this.programs[this.activeKey];
+                const target = parseRupiah(this.targetInput?.value || "0");
+                const customNominal = parseRupiah(this.customInput?.value || "0");
+
+                if (this.customResultEl) {
+                    const customRes = customNominal > 0 && target > 0 ? program.calculate(target, customNominal) : null;
+                    if (customRes) {
+                        this.customResultEl.classList.remove("hidden");
+                        this.customResultEl.innerHTML = `
+                            <div>
+                                <span class="font-bold">Hasil Pilihan Anda (${program.label}):</span>
+                                Menabung <strong>${formatRupiah(customRes.nominal)}/${program.unitLabel}</strong> untuk target <strong>${formatRupiah(target)}</strong>
+                                membutuhkan waktu <strong>${customRes.durationText}</strong>.
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold whitespace-nowrap">${customRes.count} ${program.unitLabel}</span>
+                        `;
+                    } else {
+                        this.customResultEl.classList.add("hidden");
+                    }
+                }
+
+                if (target <= 0) {
+                    this.gridEl.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-slate-400">Masukkan nominal target tabungan untuk melihat saran.</div>';
+                    return;
+                }
+
+                const suggestions = program.getSuggestions(target);
+                this.gridEl.innerHTML = suggestions.map((item, idx) => {
+                    const isSmallest = idx === 0;
+                    const isFastest = idx === suggestions.length - 1;
+                    const badge = isSmallest
+                        ? '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 text-[10px] font-bold">Paling Ringan</span>'
+                        : (isFastest ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Paling Cepat</span>' : '');
+                    return `
+                        <button type="button" data-pick-nominal="${item.nominal}" class="plan-pick-btn text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition flex flex-col justify-between gap-2 group">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Saran / ${program.unitLabel}</span>
+                                ${badge}
+                            </div>
+                            <p class="text-base font-bold text-slate-800 group-hover:text-emerald-700">${formatRupiah(item.nominal)}</p>
+                            <div class="pt-2 border-t border-slate-100">
+                                <p class="text-xs font-bold text-emerald-700">${item.durationText}</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Total terkumpul: ${formatRupiah(item.totalCollected)}</p>
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
+                this.gridEl.querySelectorAll(".plan-pick-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const val = btn.getAttribute("data-pick-nominal");
+                        if (this.customInput && val) {
+                            this.customInput.value = formatInputRupiah(val);
+                            this.render();
+                        }
+                    });
+                });
+            }
+        }
+
         function formatMonthYearLabel(ym) {
             if (!ym || ym === "semua") return "Semua Bulan";
             const [y, m] = String(ym).split("-");
@@ -1404,6 +1655,7 @@
 
             renderUnexpectedExpenses();
             if (!financeTrafficChartInstance) financeTrafficChartInstance = new FinancialTrafficChart("finance-traffic-chart");
+            if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
             financeTrafficChartInstance.update(transactions);
 
             // Perbarui opsi dropdown bulan dari data transaksi + bulan saat ini
