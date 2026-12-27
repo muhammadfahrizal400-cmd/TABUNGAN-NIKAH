@@ -188,6 +188,21 @@
             </div>
         </div>
 
+        <!-- Modal Konfirmasi Aksi (Yakin / Tidak) -->
+        <div id="confirm-action-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-action-title">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
+                <div id="confirm-action-icon" class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-circle-question text-xl"></i>
+                </div>
+                <h3 id="confirm-action-title" class="text-lg font-bold text-slate-800 mb-1">Yakin Melakukan Aksi Ini?</h3>
+                <p id="confirm-action-desc" class="text-sm text-slate-500 mb-6">Konfirmasi untuk melanjutkan tindakan.</p>
+                <div class="flex gap-3">
+                    <button type="button" id="confirm-action-cancel" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition">Tidak</button>
+                    <button type="button" id="confirm-action-ok" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-sm">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal Hapus -->
         <div id="delete-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
@@ -983,6 +998,47 @@
         const hideModal = (el) => { el?.classList.add("hidden"); el?.classList.remove("flex"); };
         document.querySelectorAll(".modal-backdrop").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) hideModal(b); }));
 
+        const confirmActionModal = document.getElementById("confirm-action-modal");
+        let pendingConfirmCallback = null;
+
+        function requestConfirmation({ title = "Yakin Melakukan Aksi Ini?", desc = "Konfirmasi untuk melanjutkan tindakan.", okText = "Ya, Lanjutkan", variant = "emerald", onConfirm }) {
+            const titleEl = document.getElementById("confirm-action-title");
+            const descEl = document.getElementById("confirm-action-desc");
+            const okBtn = document.getElementById("confirm-action-ok");
+            const iconWrap = document.getElementById("confirm-action-icon");
+
+            if (titleEl) titleEl.textContent = title;
+            if (descEl) descEl.textContent = desc;
+            if (okBtn) {
+                okBtn.textContent = okText;
+                okBtn.className = variant === "danger"
+                    ? "flex-1 px-4 py-2.5 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition shadow-sm"
+                    : "flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-sm";
+            }
+            if (iconWrap) {
+                iconWrap.className = variant === "danger"
+                    ? "w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4"
+                    : "w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4";
+                iconWrap.innerHTML = variant === "danger"
+                    ? '<i class="fa-solid fa-triangle-exclamation text-xl"></i>'
+                    : '<i class="fa-solid fa-circle-question text-xl"></i>';
+            }
+
+            pendingConfirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+            showModal(confirmActionModal);
+        }
+
+        document.getElementById("confirm-action-cancel")?.addEventListener("click", () => {
+            pendingConfirmCallback = null;
+            hideModal(confirmActionModal);
+        });
+        document.getElementById("confirm-action-ok")?.addEventListener("click", async () => {
+            const cb = pendingConfirmCallback;
+            pendingConfirmCallback = null;
+            hideModal(confirmActionModal);
+            if (cb) await cb();
+        });
+
         function showToast(message, type = "success") {
             const container = document.getElementById("toast-container");
             const toast = document.createElement("div");
@@ -1263,12 +1319,20 @@
                 `;
             }).join("");
 
-            listEl.querySelectorAll(".btn-del-unexpected").forEach((btn) => btn.addEventListener("click", async () => {
+            listEl.querySelectorAll(".btn-del-unexpected").forEach((btn) => btn.addEventListener("click", () => {
                 const delId = btn.getAttribute("data-del-unexp-id");
-                specialGoals.unexpectedExpenses = (specialGoals.unexpectedExpenses || []).filter((i) => i.id !== delId);
-                await persistSpecialGoals();
-                renderUI();
-                showToast("Transaksi dana urgent dihapus.", "success");
+                requestConfirmation({
+                    title: "Hapus Transaksi Dana Urgent?",
+                    desc: "Data transaksi dana urgent yang dihapus tidak dapat dikembalikan.",
+                    okText: "Ya, Hapus",
+                    variant: "danger",
+                    onConfirm: async () => {
+                        specialGoals.unexpectedExpenses = (specialGoals.unexpectedExpenses || []).filter((i) => i.id !== delId);
+                        await persistSpecialGoals();
+                        renderUI();
+                        showToast("Transaksi dana urgent dihapus.", "success");
+                    }
+                });
             }));
         }
 
@@ -1338,11 +1402,20 @@
                 showModal(seserahanItemModal);
             }));
 
-            tbody.querySelectorAll(".btn-del-seserahan").forEach((btn) => btn.addEventListener("click", async () => {
-                specialGoals.seserahan.items = (specialGoals.seserahan.items || []).filter((i) => i.id !== btn.getAttribute("data-del-ses-id"));
-                await persistSpecialGoals();
-                renderSeserahanGoal();
-                showToast("Barang seserahan dihapus.", "success");
+            tbody.querySelectorAll(".btn-del-seserahan").forEach((btn) => btn.addEventListener("click", () => {
+                const delId = btn.getAttribute("data-del-ses-id");
+                requestConfirmation({
+                    title: "Hapus Barang Seserahan?",
+                    desc: "Barang ini akan dihapus dari daftar seserahan dan target otomatis akan dihitung ulang.",
+                    okText: "Ya, Hapus",
+                    variant: "danger",
+                    onConfirm: async () => {
+                        specialGoals.seserahan.items = (specialGoals.seserahan.items || []).filter((i) => i.id !== delId);
+                        await persistSpecialGoals();
+                        renderSeserahanGoal();
+                        showToast("Barang seserahan dihapus.", "success");
+                    }
+                });
             }));
         }
 
@@ -2078,7 +2151,19 @@
                 </div>`;
             }).join("");
 
-            txListEl.querySelectorAll(".delete-btn").forEach((btn) => btn.addEventListener("click", () => { pendingDeleteId = btn.getAttribute("data-delete-id"); showModal(deleteModal); }));
+            txListEl.querySelectorAll(".delete-btn").forEach((btn) => btn.addEventListener("click", () => {
+                const delId = btn.getAttribute("data-delete-id");
+                requestConfirmation({
+                    title: "Hapus Transaksi Ini?",
+                    desc: "Data transaksi yang dihapus tidak dapat dikembalikan. Yakin ingin menghapus?",
+                    okText: "Ya, Hapus",
+                    variant: "danger",
+                    onConfirm: async () => {
+                        await persistDeleteTransaction(delId);
+                        showToast("Transaksi dihapus.", "success");
+                    }
+                });
+            }));
         }
 
         function openDetailModal(type) {
@@ -2144,7 +2229,13 @@
             authSub = data?.subscription || null;
         }
 
-        document.getElementById("btn-logout").addEventListener("click", async () => {
+        document.getElementById("btn-logout").addEventListener("click", () => {
+            requestConfirmation({
+                title: "Keluar dari Dashboard?",
+                desc: "Apakah Anda yakin ingin keluar ke halaman login?",
+                okText: "Ya, Keluar",
+                variant: "danger",
+                onConfirm: async () => {
             stopCloudListeners();
             if (mode === "cloud" && supabase) await supabase.auth.signOut().catch((e) => console.error(e));
             cloudUser = null;
@@ -2153,6 +2244,8 @@
             authView.classList.remove("hidden");
             setAuthTab("login");
             showToast("Berhasil keluar ke halaman login.", "success");
+                }
+            });
         });
 
         document.getElementById("btn-demo-login").addEventListener("click", () => {
@@ -2235,11 +2328,21 @@
             inputUnexpectedDate.value = todayDateStr;
             showModal(unexpectedModal);
         }
-        document.getElementById("open-unexpected-add-btn")?.addEventListener("click", () => openUnexpectedModalWithType("pemasukan"));
-        document.getElementById("open-unexpected-modal")?.addEventListener("click", () => openUnexpectedModalWithType("pengeluaran"));
+        document.getElementById("open-unexpected-add-btn")?.addEventListener("click", () => requestConfirmation({
+            title: "Tambah Uang Dana Urgent?",
+            desc: "Buka formulir input penambahan uang pada pos mandiri Dana Urgent?",
+            okText: "Ya, Buka",
+            onConfirm: () => openUnexpectedModalWithType("pemasukan")
+        }));
+        document.getElementById("open-unexpected-modal")?.addEventListener("click", () => requestConfirmation({
+            title: "Input Pengeluaran Urgent?",
+            desc: "Buka formulir input pengeluaran pada pos mandiri Dana Urgent?",
+            okText: "Ya, Buka",
+            onConfirm: () => openUnexpectedModalWithType("pengeluaran")
+        }));
         document.getElementById("close-unexpected-modal").addEventListener("click", () => hideModal(unexpectedModal));
         document.getElementById("cancel-unexpected-modal").addEventListener("click", () => hideModal(unexpectedModal));
-        unexpectedForm.addEventListener("submit", async (e) => {
+        unexpectedForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const type = unexpectedForm.querySelector('input[name="unexpected-type"]:checked')?.value || "pengeluaran";
             const amount = parseRupiah(inputUnexpectedAmount.value);
@@ -2248,20 +2351,27 @@
             const date = inputUnexpectedDate.value;
             if (amount <= 0) { showToast("Masukkan nominal yang valid.", "error"); return; }
             if (!note) { showToast("Isi keterangan transaksi dana urgent.", "error"); return; }
-            if (!Array.isArray(specialGoals.unexpectedExpenses)) specialGoals.unexpectedExpenses = [];
-            specialGoals.unexpectedExpenses.push({
-                id: `unexp-${Date.now()}`,
-                type,
-                amount,
-                note,
-                detail,
-                date,
-                createdAt: Date.now()
+            requestConfirmation({
+                title: type === "pemasukan" ? "Simpan Penambahan Dana Urgent?" : "Simpan Pengeluaran Urgent?",
+                desc: `Catat ${type === "pemasukan" ? "penambahan uang" : "pengeluaran"} ${formatRupiah(amount)} ("${note}") pada pos mandiri Dana Urgent?`,
+                okText: "Ya, Simpan",
+                onConfirm: async () => {
+                    if (!Array.isArray(specialGoals.unexpectedExpenses)) specialGoals.unexpectedExpenses = [];
+                    specialGoals.unexpectedExpenses.push({
+                        id: `unexp-${Date.now()}`,
+                        type,
+                        amount,
+                        note,
+                        detail,
+                        date,
+                        createdAt: Date.now()
+                    });
+                    await persistSpecialGoals();
+                    renderUI();
+                    hideModal(unexpectedModal);
+                    showToast(type === "pemasukan" ? "Penambahan uang urgent berhasil dicatat!" : "Pengeluaran urgent berhasil dicatat!", "success");
+                }
             });
-            await persistSpecialGoals();
-            renderUI();
-            hideModal(unexpectedModal);
-            showToast(type === "pemasukan" ? "Penambahan uang urgent berhasil dicatat!" : "Pengeluaran urgent berhasil dicatat!", "success");
         });
 
         document.querySelectorAll(".special-goal-btn").forEach((btn) => btn.addEventListener("click", () => {
@@ -2301,59 +2411,91 @@
 
         document.getElementById("close-special-goal-modal").addEventListener("click", () => hideModal(specialGoalModal));
         document.getElementById("cancel-special-goal-modal").addEventListener("click", () => hideModal(specialGoalModal));
-        specialGoalForm.addEventListener("submit", async (e) => {
+        specialGoalForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const { key, action } = activeSpecialGoal;
             const amount = parseRupiah(inputSpecialGoalAmount.value);
             const modeRadio = specialGoalForm.querySelector('input[name="sg-mode"]:checked')?.value || "add";
-
-            if (key === "seserahan") {
-                specialGoals.seserahan.balance = modeRadio === "add" ? (Number(specialGoals.seserahan?.balance) || 0) + amount : amount;
-                await persistSpecialGoals();
-                renderSeserahanGoal();
-                hideModal(specialGoalModal);
-                showToast("Total yang sudah dikeluarkan berhasil diperbarui!", "success");
+            if (key !== "seserahan" && action !== "balance" && amount <= 0) {
+                showToast("Target harus lebih dari 0.", "error");
                 return;
             }
-
-            const current = specialGoals[key];
-            if (action === "balance") current.balance = modeRadio === "add" ? current.balance + amount : amount;
-            else { if (amount <= 0) { showToast("Target harus lebih dari 0.", "error"); return; } current.target = amount; }
-            await persistSpecialGoals();
-            renderSpecialGoals();
-            hideModal(specialGoalModal);
-            showToast(`Data Tabungan ${key === "nikah" ? "Nikah" : "Emas"} diperbarui!`, "success");
+            const labelPos = key === "seserahan" ? "Tabungan Seserahan" : (key === "nikah" ? "Tabungan Nikah" : "Tabungan Emas");
+            requestConfirmation({
+                title: `Perbarui ${labelPos}?`,
+                desc: `Simpan perubahan nominal ${formatRupiah(amount)} ke ${labelPos}?`,
+                okText: "Ya, Perbarui",
+                onConfirm: async () => {
+                    if (key === "seserahan") {
+                        specialGoals.seserahan.balance = modeRadio === "add" ? (Number(specialGoals.seserahan?.balance) || 0) + amount : amount;
+                        await persistSpecialGoals();
+                        renderSeserahanGoal();
+                        hideModal(specialGoalModal);
+                        showToast("Total yang sudah dikeluarkan berhasil diperbarui!", "success");
+                        return;
+                    }
+                    const current = specialGoals[key];
+                    if (action === "balance") current.balance = modeRadio === "add" ? current.balance + amount : amount;
+                    else current.target = amount;
+                    await persistSpecialGoals();
+                    renderSpecialGoals();
+                    hideModal(specialGoalModal);
+                    showToast(`Data Tabungan ${key === "nikah" ? "Nikah" : "Emas"} diperbarui!`, "success");
+                }
+            });
         });
 
-        document.getElementById("btn-add-seserahan-item").addEventListener("click", () => {
-            seserahanItemIdInput.value = ""; inputSeserahanName.value = ""; inputSeserahanPrice.value = ""; inputSeserahanQty.value = "1";
-            document.getElementById("seserahan-item-modal-title").innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Tambah Barang Seserahan';
-            updateSeserahanSubtotalPreview();
-            showModal(seserahanItemModal);
-        });
+        document.getElementById("btn-add-seserahan-item").addEventListener("click", () => requestConfirmation({
+            title: "Tambah Barang Seserahan?",
+            desc: "Buka formulir untuk menambahkan barang baru ke daftar seserahan?",
+            okText: "Ya, Buka",
+            onConfirm: () => {
+                seserahanItemIdInput.value = ""; inputSeserahanName.value = ""; inputSeserahanPrice.value = ""; inputSeserahanQty.value = "1";
+                document.getElementById("seserahan-item-modal-title").innerHTML = '<i class="fa-solid fa-gift text-violet-600"></i> Tambah Barang Seserahan';
+                updateSeserahanSubtotalPreview();
+                showModal(seserahanItemModal);
+            }
+        }));
         document.getElementById("close-seserahan-item-modal").addEventListener("click", () => hideModal(seserahanItemModal));
         document.getElementById("cancel-seserahan-item-modal").addEventListener("click", () => hideModal(seserahanItemModal));
-        seserahanItemForm.addEventListener("submit", async (e) => {
+        seserahanItemForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const id = seserahanItemIdInput.value.trim();
             const name = inputSeserahanName.value.trim();
             const price = parseRupiah(inputSeserahanPrice.value);
             const qty = Math.max(1, parseInt(inputSeserahanQty.value, 10) || 1);
             if (!name || price <= 0) { showToast("Isi nama barang dan harga yang valid.", "error"); return; }
-            const items = specialGoals.seserahan.items;
-            if (id) { const idx = items.findIndex((i) => i.id === id); if (idx >= 0) items[idx] = { id, name, price, qty }; }
-            else items.push({ id: `ses-${Date.now()}`, name, price, qty });
-            await persistSpecialGoals();
-            renderSeserahanGoal();
-            hideModal(seserahanItemModal);
-            showToast(id ? "Barang seserahan diperbarui!" : "Barang seserahan ditambahkan!", "success");
+            requestConfirmation({
+                title: id ? "Simpan Perubahan Barang?" : "Tambah Barang Seserahan?",
+                desc: `${id ? "Perbarui" : "Tambahkan"} "${name}" (${qty} x ${formatRupiah(price)}) ke daftar seserahan?`,
+                okText: "Ya, Simpan",
+                onConfirm: async () => {
+                    const items = specialGoals.seserahan.items;
+                    if (id) { const idx = items.findIndex((i) => i.id === id); if (idx >= 0) items[idx] = { id, name, price, qty }; }
+                    else items.push({ id: `ses-${Date.now()}`, name, price, qty });
+                    await persistSpecialGoals();
+                    renderSeserahanGoal();
+                    hideModal(seserahanItemModal);
+                    showToast(id ? "Barang seserahan diperbarui!" : "Barang seserahan ditambahkan!", "success");
+                }
+            });
         });
 
-        document.getElementById("card-income").addEventListener("click", () => openDetailModal("pemasukan"));
-        document.getElementById("card-expense").addEventListener("click", () => openDetailModal("pengeluaran"));
+        document.getElementById("card-income").addEventListener("click", () => requestConfirmation({
+            title: "Lihat Rincian Pemasukan?",
+            desc: "Tampilkan rekap kategori dan daftar transaksi pemasukan?",
+            okText: "Ya, Lihat",
+            onConfirm: () => openDetailModal("pemasukan")
+        }));
+        document.getElementById("card-expense").addEventListener("click", () => requestConfirmation({
+            title: "Lihat Rincian Pengeluaran?",
+            desc: "Tampilkan rekap kategori dan daftar transaksi pengeluaran?",
+            okText: "Ya, Lihat",
+            onConfirm: () => openDetailModal("pengeluaran")
+        }));
         document.getElementById("close-detail-modal").addEventListener("click", () => hideModal(detailModal));
 
-        txForm.addEventListener("submit", async (e) => {
+        txForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const type = txForm.querySelector('input[name="tx-type"]:checked')?.value || "pemasukan";
             const category = txCategorySelect.value;
@@ -2363,9 +2505,17 @@
             const note = txNoteInput.value.trim();
             if (amount <= 0) { showToast("Masukkan nominal yang valid.", "error"); return; }
             if (category === "Lainnya" && !categoryDetail) { showToast("Isi keterangan kategori Lainnya.", "error"); return; }
-            await persistNewTransaction({ type, category, categoryDetail, amount, date, note, createdAt: Date.now() });
-            txAmountInput.value = ""; txNoteInput.value = ""; txCustomCategoryInput.value = "";
-            showToast("Transaksi berhasil disimpan!", "success");
+            const labelCat = category === "Lainnya" && categoryDetail ? `Lainnya: ${categoryDetail}` : category;
+            requestConfirmation({
+                title: "Simpan Transaksi Baru?",
+                desc: `Simpan ${type === "pemasukan" ? "pemasukan" : "pengeluaran"} ${formatRupiah(amount)} untuk kategori "${labelCat}" pada ${formatTanggal(date)}?`,
+                okText: "Ya, Simpan",
+                onConfirm: async () => {
+                    await persistNewTransaction({ type, category, categoryDetail, amount, date, note, createdAt: Date.now() });
+                    txAmountInput.value = ""; txNoteInput.value = ""; txCustomCategoryInput.value = "";
+                    showToast("Transaksi berhasil disimpan!", "success");
+                }
+            });
         });
 
         document.getElementById("cancel-delete").addEventListener("click", () => { pendingDeleteId = null; hideModal(deleteModal); });
@@ -2627,33 +2777,79 @@
             showToast("Laporan Biaya Urgent (PDF) berhasil diunduh!", "success");
         }
 
-        document.getElementById("btn-export-unexpected-pdf")?.addEventListener("click", exportUnexpectedPdf);
+        document.getElementById("btn-export-unexpected-pdf")?.addEventListener("click", () => requestConfirmation({
+            title: "Unduh Laporan Biaya Urgent (PDF)?",
+            desc: "Yakin ingin mengunduh file PDF laporan Kebutuhan Biaya Urgent?",
+            okText: "Ya, Unduh",
+            onConfirm: exportUnexpectedPdf
+        }));
 
         const programTabunganModal = document.getElementById("program-tabungan-modal");
-        document.getElementById("btn-open-program-menu")?.addEventListener("click", () => {
-            if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
-            else savingsProgramManagerInstance.render();
-            showModal(programTabunganModal);
-        });
+        document.getElementById("btn-open-program-menu")?.addEventListener("click", () => requestConfirmation({
+            title: "Kelola Program Tabungan?",
+            desc: "Buka menu Program Tabungan Harian, Bulanan, dan Tahunan?",
+            okText: "Ya, Kelola",
+            onConfirm: () => {
+                if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
+                else savingsProgramManagerInstance.render();
+                showModal(programTabunganModal);
+            }
+        }));
         document.getElementById("close-program-tabungan-modal")?.addEventListener("click", () => hideModal(programTabunganModal));
-        document.getElementById("btn-activate-program")?.addEventListener("click", () => {
-            if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
-            savingsProgramManagerInstance.activateCurrentProgram();
-        });
-        document.getElementById("btn-mark-program-saved")?.addEventListener("click", () => savingsProgramManagerInstance?.markSaved());
-        document.getElementById("btn-banner-mark-saved")?.addEventListener("click", () => savingsProgramManagerInstance?.markSaved());
-        document.getElementById("btn-banner-open-program")?.addEventListener("click", () => {
-            if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
-            else savingsProgramManagerInstance.render();
-            showModal(programTabunganModal);
-        });
-        document.getElementById("btn-stop-program")?.addEventListener("click", () => savingsProgramManagerInstance?.stopProgram());
-        document.getElementById("btn-dash-mark-saved")?.addEventListener("click", () => savingsProgramManagerInstance?.markSaved());
-        document.getElementById("btn-dash-manage-program")?.addEventListener("click", () => {
-            if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
-            else savingsProgramManagerInstance.render();
-            showModal(programTabunganModal);
-        });
+        document.getElementById("btn-activate-program")?.addEventListener("click", () => requestConfirmation({
+            title: "Jalankan Program Tabungan Ini?",
+            desc: "Aktifkan program tabungan terpilih beserta pengingat waktunya?",
+            okText: "Ya, Jalankan",
+            onConfirm: () => {
+                if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
+                savingsProgramManagerInstance.activateCurrentProgram();
+            }
+        }));
+        document.getElementById("btn-mark-program-saved")?.addEventListener("click", () => requestConfirmation({
+            title: "Tandai Sudah Nabung?",
+            desc: "Catat setoran program tabungan untuk periode ini sebagai selesai?",
+            okText: "Ya, Tandai",
+            onConfirm: () => savingsProgramManagerInstance?.markSaved()
+        }));
+        document.getElementById("btn-banner-mark-saved")?.addEventListener("click", () => requestConfirmation({
+            title: "Tandai Sudah Nabung?",
+            desc: "Catat setoran program tabungan untuk periode ini sebagai selesai?",
+            okText: "Ya, Tandai",
+            onConfirm: () => savingsProgramManagerInstance?.markSaved()
+        }));
+        document.getElementById("btn-banner-open-program")?.addEventListener("click", () => requestConfirmation({
+            title: "Kelola Program Tabungan?",
+            desc: "Buka pengaturan program tabungan aktif?",
+            okText: "Ya, Kelola",
+            onConfirm: () => {
+                if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
+                else savingsProgramManagerInstance.render();
+                showModal(programTabunganModal);
+            }
+        }));
+        document.getElementById("btn-stop-program")?.addEventListener("click", () => requestConfirmation({
+            title: "Hentikan Program Tabungan?",
+            desc: "Yakin ingin menghentikan program tabungan yang sedang aktif?",
+            okText: "Ya, Hentikan",
+            variant: "danger",
+            onConfirm: () => savingsProgramManagerInstance?.stopProgram()
+        }));
+        document.getElementById("btn-dash-mark-saved")?.addEventListener("click", () => requestConfirmation({
+            title: "Tandai Sudah Nabung?",
+            desc: "Catat setoran program tabungan untuk periode ini sebagai selesai?",
+            okText: "Ya, Tandai",
+            onConfirm: () => savingsProgramManagerInstance?.markSaved()
+        }));
+        document.getElementById("btn-dash-manage-program")?.addEventListener("click", () => requestConfirmation({
+            title: "Kelola Program Tabungan?",
+            desc: "Buka pengaturan program tabungan aktif?",
+            okText: "Ya, Kelola",
+            onConfirm: () => {
+                if (!savingsProgramManagerInstance) savingsProgramManagerInstance = new SavingsProgramManager();
+                else savingsProgramManagerInstance.render();
+                showModal(programTabunganModal);
+            }
+        }));
         document.getElementById("btn-enable-browser-notif")?.addEventListener("click", () => savingsProgramManagerInstance?.requestNotificationPermission());
 
         // Cek pengingat program tabungan aktif setiap 30 detik
@@ -2668,39 +2864,62 @@
             renderUI();
         });
 
-        document.getElementById("btn-export-pdf").addEventListener("click", () => {
-            exportTransactionsPdf(
+        document.getElementById("btn-export-pdf").addEventListener("click", () => requestConfirmation({
+            title: "Unduh Semua Transaksi (PDF)?",
+            desc: "Yakin ingin mengunduh PDF seluruh riwayat transaksi?",
+            okText: "Ya, Unduh",
+            onConfirm: () => exportTransactionsPdf(
                 [...transactions],
                 "Laporan Semua Transaksi TabunganKu (Masuk & Keluar)",
                 `TabunganKu-Semua-${currentYearMonth}.pdf`,
                 "semua"
-            );
-        });
+            )
+        }));
 
-        document.getElementById("btn-export-month-pdf")?.addEventListener("click", () => {
-            const targetYm = selectedMonthFilter === "semua" ? currentYearMonth : selectedMonthFilter;
-            const monthTx = transactions.filter((tx) => String(tx.date || "").startsWith(targetYm));
-            exportTransactionsPdf(
-                monthTx,
-                `Laporan Transaksi Bulan ${formatMonthYearLabel(targetYm)}`,
-                `TabunganKu-Bulan-${targetYm}.pdf`,
-                "semua"
-            );
-        });
+        document.getElementById("btn-export-month-pdf")?.addEventListener("click", () => requestConfirmation({
+            title: "Unduh Transaksi Bulan Ini (PDF)?",
+            desc: "Yakin ingin mengunduh PDF transaksi untuk bulan terpilih?",
+            okText: "Ya, Unduh",
+            onConfirm: () => {
+                const targetYm = selectedMonthFilter === "semua" ? currentYearMonth : selectedMonthFilter;
+                const monthTx = transactions.filter((tx) => String(tx.date || "").startsWith(targetYm));
+                exportTransactionsPdf(
+                    monthTx,
+                    `Laporan Transaksi Bulan ${formatMonthYearLabel(targetYm)}`,
+                    `TabunganKu-Bulan-${targetYm}.pdf`,
+                    "semua"
+                );
+            }
+        }));
 
-        document.getElementById("btn-export-nikah-pdf")?.addEventListener("click", () => exportSpecialGoalPdf("nikah"));
-        document.getElementById("btn-export-emas-pdf")?.addEventListener("click", () => exportSpecialGoalPdf("emas"));
+        document.getElementById("btn-export-nikah-pdf")?.addEventListener("click", () => requestConfirmation({
+            title: "Unduh Laporan Tabungan Nikah (PDF)?",
+            desc: "Yakin ingin mengunduh PDF laporan Tabungan Nikah?",
+            okText: "Ya, Unduh",
+            onConfirm: () => exportSpecialGoalPdf("nikah")
+        }));
+        document.getElementById("btn-export-emas-pdf")?.addEventListener("click", () => requestConfirmation({
+            title: "Unduh Laporan Tabungan Emas (PDF)?",
+            desc: "Yakin ingin mengunduh PDF laporan Tabungan Emas?",
+            okText: "Ya, Unduh",
+            onConfirm: () => exportSpecialGoalPdf("emas")
+        }));
 
-        document.getElementById("btn-export-detail-pdf").addEventListener("click", () => {
-            const isIncome = activeDetailType === "pemasukan";
-            const filteredByType = transactions.filter((tx) => tx.type === activeDetailType);
-            exportTransactionsPdf(
-                filteredByType,
-                `Laporan Transaksi ${isIncome ? "Masuk (Pemasukan)" : "Keluar (Pengeluaran)"} TabunganKu`,
-                `Laporan-${isIncome ? "Masuk" : "Keluar"}-${currentYearMonth}.pdf`,
-                activeDetailType
-            );
-        });
+        document.getElementById("btn-export-detail-pdf").addEventListener("click", () => requestConfirmation({
+            title: "Unduh Rincian PDF?",
+            desc: "Yakin ingin mengunduh PDF rincian transaksi ini?",
+            okText: "Ya, Unduh",
+            onConfirm: () => {
+                const isIncome = activeDetailType === "pemasukan";
+                const filteredByType = transactions.filter((tx) => tx.type === activeDetailType);
+                exportTransactionsPdf(
+                    filteredByType,
+                    `Laporan Transaksi ${isIncome ? "Masuk (Pemasukan)" : "Keluar (Pengeluaran)"} TabunganKu`,
+                    `Laporan-${isIncome ? "Masuk" : "Keluar"}-${currentYearMonth}.pdf`,
+                    activeDetailType
+                );
+            }
+        }));
 
         window.addEventListener("beforeunload", () => { stopCloudListeners(); authSub?.unsubscribe?.(); });
 
