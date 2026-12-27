@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
         @keyframes pulse-emerald {
@@ -359,6 +360,47 @@
                 </button>
             </section>
 
+            <!-- DIAGRAM TRAFIK KEUANGAN (BULANAN & TAHUNAN) -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                            <i class="fa-solid fa-chart-line text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Diagram Trafik Keuangan</h2>
+                            <p id="traffic-chart-subtitle" class="text-xs text-slate-500 mt-0.5">Acuan pergerakan pemasukan, pengeluaran, dan saldo bersih.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <div class="flex bg-slate-100 p-1 rounded-xl" role="tablist">
+                            <button type="button" id="traffic-mode-monthly" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm">Bulanan</button>
+                            <button type="button" id="traffic-mode-yearly" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700">Tahunan</button>
+                        </div>
+                        <select id="traffic-period-select" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
+                        <span class="text-[11px] font-semibold text-teal-700 uppercase tracking-wide">Total Pemasukan</span>
+                        <p id="traffic-stat-income" class="text-base font-bold text-teal-700 mt-0.5">Rp 0</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+                        <span class="text-[11px] font-semibold text-rose-700 uppercase tracking-wide">Total Pengeluaran</span>
+                        <p id="traffic-stat-expense" class="text-base font-bold text-rose-600 mt-0.5">Rp 0</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                        <span class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">Arus Bersih (Net)</span>
+                        <p id="traffic-stat-net" class="text-base font-bold text-slate-800 mt-0.5">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-64 sm:h-72">
+                    <canvas id="finance-traffic-chart"></canvas>
+                </div>
+            </section>
+
             <!-- KEBUTUHAN BIAYA URGENT (MANDIRI / TERPISAH DARI SALDO UTAMA) -->
             <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-200/80 relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-50 pointer-events-none"></div>
@@ -648,6 +690,7 @@
         let transactions = [];
         let monthlyTarget = 2000000;
         let currentFilter = "semua";
+        let financeTrafficChartInstance = null;
         let selectedMonthFilter = currentYearMonth;
         let activeDetailType = "pemasukan";
         let pendingDeleteId = null;
@@ -1110,6 +1153,229 @@
             renderSeserahanGoal();
         }
 
+        // ============================================================
+        // SUBCLASS: DIAGRAM TRAFIK KEUANGAN (BULANAN & TAHUNAN)
+        // ============================================================
+        class FinancialTrafficChart {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.mode = "monthly"; // "monthly" | "yearly"
+                this.selectedMonth = currentYearMonth;
+                this.selectedYear = String(today.getFullYear());
+                this.chart = null;
+                this.bindControls();
+            }
+
+            bindControls() {
+                const btnMonthly = document.getElementById("traffic-mode-monthly");
+                const btnYearly = document.getElementById("traffic-mode-yearly");
+                const periodSelect = document.getElementById("traffic-period-select");
+
+                btnMonthly?.addEventListener("click", () => {
+                    this.mode = "monthly";
+                    btnMonthly.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm";
+                    btnYearly.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700";
+                    this.update(transactions);
+                });
+
+                btnYearly?.addEventListener("click", () => {
+                    this.mode = "yearly";
+                    btnYearly.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-emerald-700 shadow-sm";
+                    btnMonthly.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 hover:text-slate-700";
+                    this.update(transactions);
+                });
+
+                periodSelect?.addEventListener("change", (e) => {
+                    if (this.mode === "monthly") this.selectedMonth = e.target.value;
+                    else this.selectedYear = e.target.value;
+                    this.update(transactions);
+                });
+            }
+
+            populatePeriodOptions(txList) {
+                const select = document.getElementById("traffic-period-select");
+                if (!select) return;
+
+                if (this.mode === "monthly") {
+                    const monthsSet = new Set([currentYearMonth]);
+                    txList.forEach((tx) => {
+                        if (typeof tx.date === "string" && tx.date.length >= 7) {
+                            monthsSet.add(tx.date.slice(0, 7));
+                        }
+                    });
+                    const sorted = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
+                    select.innerHTML = sorted.map((ym) => `<option value="${ym}">${formatMonthYearLabel(ym)}</option>`).join("");
+                    if (!monthsSet.has(this.selectedMonth)) this.selectedMonth = currentYearMonth;
+                    select.value = this.selectedMonth;
+                } else {
+                    const yearsSet = new Set([String(today.getFullYear())]);
+                    txList.forEach((tx) => {
+                        if (typeof tx.date === "string" && tx.date.length >= 4) {
+                            yearsSet.add(tx.date.slice(0, 4));
+                        }
+                    });
+                    const sorted = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+                    select.innerHTML = sorted.map((y) => `<option value="${y}">Tahun ${y}</option>`).join("");
+                    if (!yearsSet.has(this.selectedYear)) this.selectedYear = String(today.getFullYear());
+                    select.value = this.selectedYear;
+                }
+            }
+
+            buildSeries(txList) {
+                if (this.mode === "monthly") {
+                    const [y, m] = this.selectedMonth.split("-").map(Number);
+                    const daysInMonth = new Date(y, m, 0).getDate();
+                    const labels = Array.from({ length: daysInMonth }, (_, i) => String(i + 1));
+                    const income = new Array(daysInMonth).fill(0);
+                    const expense = new Array(daysInMonth).fill(0);
+
+                    txList.forEach((tx) => {
+                        if (!String(tx.date || "").startsWith(this.selectedMonth)) return;
+                        const dayIdx = parseInt(String(tx.date).slice(8, 10), 10) - 1;
+                        if (dayIdx < 0 || dayIdx >= daysInMonth) return;
+                        const amt = Math.max(0, Number(tx.amount) || 0);
+                        if (tx.type === "pemasukan") income[dayIdx] += amt;
+                        else expense[dayIdx] += amt;
+                    });
+
+                    const net = income.map((inc, idx) => inc - expense[idx]);
+                    return {
+                        labels,
+                        income,
+                        expense,
+                        net,
+                        subtitle: `Trafik harian bulan ${formatMonthYearLabel(this.selectedMonth)} (di luar pos dana urgent).`
+                    };
+                }
+
+                const labels = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+                const income = new Array(12).fill(0);
+                const expense = new Array(12).fill(0);
+
+                txList.forEach((tx) => {
+                    if (!String(tx.date || "").startsWith(`${this.selectedYear}-`)) return;
+                    const monthIdx = parseInt(String(tx.date).slice(5, 7), 10) - 1;
+                    if (monthIdx < 0 || monthIdx >= 12) return;
+                    const amt = Math.max(0, Number(tx.amount) || 0);
+                    if (tx.type === "pemasukan") income[monthIdx] += amt;
+                    else expense[monthIdx] += amt;
+                });
+
+                const net = income.map((inc, idx) => inc - expense[idx]);
+                return {
+                    labels,
+                    income,
+                    expense,
+                    net,
+                    subtitle: `Trafik bulanan sepanjang tahun ${this.selectedYear} (di luar pos dana urgent).`
+                };
+            }
+
+            update(txList) {
+                if (!this.canvas || typeof window.Chart !== "function") return;
+                this.populatePeriodOptions(txList);
+                const series = this.buildSeries(txList);
+
+                const totalIn = series.income.reduce((a, b) => a + b, 0);
+                const totalOut = series.expense.reduce((a, b) => a + b, 0);
+                const totalNet = totalIn - totalOut;
+
+                const subEl = document.getElementById("traffic-chart-subtitle");
+                if (subEl) subEl.textContent = series.subtitle;
+                const inEl = document.getElementById("traffic-stat-income");
+                const outEl = document.getElementById("traffic-stat-expense");
+                const netEl = document.getElementById("traffic-stat-net");
+                if (inEl) inEl.textContent = formatRupiah(totalIn);
+                if (outEl) outEl.textContent = formatRupiah(totalOut);
+                if (netEl) {
+                    netEl.textContent = formatRupiah(totalNet);
+                    netEl.className = `text-base font-bold mt-0.5 ${totalNet >= 0 ? "text-emerald-700" : "text-rose-600"}`;
+                }
+
+                const chartData = {
+                    labels: series.labels,
+                    datasets: [
+                        {
+                            label: "Pemasukan",
+                            data: series.income,
+                            borderColor: "#0d9488",
+                            backgroundColor: "rgba(13, 148, 136, 0.12)",
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 2.5,
+                            pointHoverRadius: 5
+                        },
+                        {
+                            label: "Pengeluaran",
+                            data: series.expense,
+                            borderColor: "#e11d48",
+                            backgroundColor: "rgba(225, 29, 72, 0.08)",
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 2.5,
+                            pointHoverRadius: 5
+                        },
+                        {
+                            label: "Arus Bersih",
+                            data: series.net,
+                            borderColor: "#059669",
+                            borderDash: [5, 4],
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: false,
+                            pointRadius: 2,
+                            pointHoverRadius: 4
+                        }
+                    ]
+                };
+
+                if (this.chart) {
+                    this.chart.data = chartData;
+                    this.chart.update();
+                    return;
+                }
+
+                this.chart = new window.Chart(this.canvas, {
+                    type: "line",
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: "index", intersect: false },
+                        plugins: {
+                            legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true, font: { size: 11 } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y || 0)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: "rgba(148, 163, 184, 0.18)" },
+                                ticks: {
+                                    font: { size: 10 },
+                                    callback: (val) => {
+                                        const num = Number(val) || 0;
+                                        if (Math.abs(num) >= 1000000) return `${(num / 1000000).toFixed(1)} jt`;
+                                        if (Math.abs(num) >= 1000) return `${Math.round(num / 1000)} rb`;
+                                        return String(num);
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
         function formatMonthYearLabel(ym) {
             if (!ym || ym === "semua") return "Semua Bulan";
             const [y, m] = String(ym).split("-");
@@ -1137,6 +1403,8 @@
             summaryExpense.textContent = formatRupiah(monthExpense);
 
             renderUnexpectedExpenses();
+            if (!financeTrafficChartInstance) financeTrafficChartInstance = new FinancialTrafficChart("finance-traffic-chart");
+            financeTrafficChartInstance.update(transactions);
 
             // Perbarui opsi dropdown bulan dari data transaksi + bulan saat ini
             const monthSelect = document.getElementById("month-filter-select");
